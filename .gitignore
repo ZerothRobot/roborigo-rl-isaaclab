@@ -1,0 +1,45 @@
+# Python bytecode and build artifacts.
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+*.whl
+
+# Virtual environments and tooling caches.
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.pytype/
+.pyre/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local configuration and secrets. Keep templates in version control.
+.env
+.env.*
+!.env.example
+
+# Local training, experiment, and model outputs.
+wandb/
+logs/
+runs/
+outputs/
+checkpoints/
+tensorboard/
+*.ckpt
+*.pth
+*.pt
+
+# Editor and OS files.
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
