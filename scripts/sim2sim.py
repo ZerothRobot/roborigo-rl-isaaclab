@@ -96,19 +96,43 @@ def matrix_from_quat(quaternions: torch.Tensor) -> torch.Tensor:
     return o.reshape(quaternions.shape[:-1] + (3, 3))
 
 
-def get_obs(data):
-    """Extracts an observation from the mujoco data structure"""
+def get_obs(data, ref_body_id: int | None = None):
+    """Extracts an observation from the mujoco data structure.
+
+    ``orientation`` / ``angular-velocity`` 所需的量在 Origo 的 MJCF 里没有 sensor 可读：
+    该资产的 ``<sensor>`` 段为空（与上游 edu3 同名 MJCF 一致，且其 SHA256 记录在
+    ``asset_manifest.json`` 中，不宜为运行期需要而改动）。这里直接由自由关节状态导出，
+    与 framequat + gyro 的语义逐项对应：
+
+    - ``quat``   = ``qpos[3:7]``，root free joint 的 wxyz 姿态，等价 framequat；
+    - ``omega``  = ``qvel[3:6]``（世界系角速度）旋转到 root 体系，等价 body-frame gyro。
+
+    ``ref_body_id`` 为机器人参考体（base_link，即 free joint 的子体）的 body id；省略时取
+    body 0。二者在 Origo 模型中是同一个体，保留该参数只为显式表达所假设的参考体。
+    """
     qpos = data.qpos.astype(np.double)
     dq = data.qvel.astype(np.double)
-    quat = data.sensor("orientation").data[[0, 1, 2, 3]].astype(np.double)  # [w,x,y,z]
+    if mj_model_free_joint(data.model) != 0:
+        raise RuntimeError("Origo sim2sim expects the base free joint to be the model's first joint")
+    quat = qpos[3:7].astype(np.double)  # [w,x,y,z]
+    if ref_body_id is not None and ref_body_id != 0:
+        raise ValueError(f"Origo sim2sim expects ref body 0 (base_link), got body id {ref_body_id}")
 
     # 注意: MuJoCo framequat 是 wxyz, 不能直接用 scipy R.from_quat (期望 xyzw)
-    v = quat_rotate_inverse_np(quat, data.qvel[:3]).astype(np.double)
-    omega = data.sensor("angular-velocity").data.astype(np.double)
+    v = quat_rotate_inverse_np(quat, dq[:3]).astype(np.double)
+    omega = quat_rotate_inverse_np(quat, dq[3:6]).astype(np.double)
     gvec = quat_rotate_inverse_np(quat, np.array([0.0, 0.0, -1.0])).astype(np.double)
     state_tau = data.qfrc_actuator.astype(np.double) - data.qfrc_bias.astype(np.double)
 
     return (qpos, dq, quat, v, omega, gvec, state_tau)
+
+
+def mj_model_free_joint(model) -> int:
+    """返回模型中第一个 free joint 的 id，不存在时返回 -1。"""
+    for jid in range(model.njnt):
+        if model.jnt_type[jid] == mujoco.mjtJoint.mjJNT_FREE:
+            return jid
+    return -1
 
 
 def quat_rotate_inverse_np(q: np.ndarray, v: np.ndarray) -> np.ndarray:
