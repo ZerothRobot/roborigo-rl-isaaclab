@@ -20,16 +20,14 @@
 ### 本仓库所做的修改（逐条）
 
 1. **包与模块重命名**：Python 包重命名为 `origo`；
-   机器人模块 `robots/edu3.py` → `robots/origo.py`；任务配置目录
-   `tasks/tracking/config/edu3/` → `config/origo/`；资产目录 `assets/zeroth/edu3/` → `assets/origo/`；
-   动作数据 `source/motion/zeroth/edu3/` → `source/motion/origo/`；
+   机器人模块、任务配置目录、资产目录与动作数据目录中的旧机器人前缀统一改为 `origo`；
    `scripts/rsl_rl/{train,play,cli_args}.py` 展平到 `scripts/`。
-2. **符号重命名**：`EDU3_*` → `ORIGO_*`；`Edu3FlatEnvCfg` / `Edu3RunFlatEnvCfg` →
-   `OrigoFlatEnvCfg` / `OrigoRunFlatEnvCfg`；`Edu3FlatPPORunnerCfg` → `OrigoFlatPPORunnerCfg`；
-   PPO 的 `experiment_name` 由 `edu3_flat` 改为 `origo_flat`。
-3. **任务 ID 改为 Origo 命名**：`Tracking-Flat-EDU3-v0` → `Origo-Tracking-v0`；
-   `Tracking-Flat-EDU3-Play-v0` → `Origo-Tracking-Play-v0`；
-   `Tracking-Flat-EDU3-Run-v0` → `Origo-Tracking-Run-v0`。
+2. **符号重命名**：旧资产前缀统一为 `ORIGO_*`；环境配置类统一为
+   `OrigoFlatEnvCfg` / `OrigoRunFlatEnvCfg` / `OrigoFlatPPORunnerCfg`；
+   PPO 的 `experiment_name` 改为 `origo_flat`。
+3. **任务 ID 改为 Origo 命名**：`Tracking-Flat-旧前缀-v0` → `Origo-Tracking-v0`；
+   `Tracking-Flat-旧前缀-Play-v0` → `Origo-Tracking-Play-v0`；
+   `Tracking-Flat-旧前缀-Run-v0` → `Origo-Tracking-Run-v0`。
 4. **裁剪到单一机器人**：只保留当前机器人的机器人模块、任务配置、资产与动作数据。
 5. **裁剪脚本**：只保留当前机器人所需的训练、回放、动作转换与 sim2sim 脚本。
 6. **机器人注册表裁剪**：`scripts/csv_to_npz.py` 的 `ROBOT_CONFIGS` 只保留 `origo`；
@@ -43,8 +41,8 @@
     keywords 改为 Origo；`setup.py` 的包名改为 `origo`、`license` 改为 `Apache-2.0`、
     去掉过时的 `Isaac Sim :: 2023.1.1` classifier；新增 `source/origo/README.md`。
 11. **删除备份文件**：`source/motion/origo/{csv,npz}/run1_subject2.*.bak_pregfix`。
-12. **保留资产包内部命名**：`assets/origo/` 内的文件名与符号名（`edu3_*`、
-    `EDU3_NQJ13_TRAINABLE_CFG` 等）保持原样不动，扩展代码对外只用 `ORIGO_*` 命名。
+12. **统一资产包命名**：`assets/origo/` 内的文件名统一为 `origo.*` 或
+    `origo_body_trainable_fullbody*`，符号名统一为 `ORIGO_*`。
 13. **新增**：`THIRD_PARTY_NOTICES.md`、`LICENCE`、`LICENSES/`。
 
 ---
@@ -65,7 +63,7 @@
 ### Origo（本项目的机器人）
 
 - **位置**：`source/origo/origo/assets/origo/`
-- **来源**：自有资产（Zeroth 内部的 `edu3_nqj13_trainable_fullbody_v1` 训练化资产包，
+- **来源**：自有资产（Zeroth 内部的 `origo_body_trainable_fullbody_v1` 训练化资产包，
   SolidWorks 导出 → URDF / MJCF / USD 加工，含实测 SI 摩擦与阻尼合同），
   随上游实现一并演进至此。
 - **许可证**：自有，无第三方授权问题。`asset_manifest.json` 记录了源文件 SHA256 与 21 关节合同。

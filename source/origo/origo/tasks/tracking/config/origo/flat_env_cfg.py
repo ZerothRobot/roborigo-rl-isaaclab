@@ -5,7 +5,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass
 
 import origo.tasks.tracking.mdp as mdp
-from origo.assets.origo.isaaclab.edu3_legacy_friction_gate import (
+from origo.assets.origo.isaaclab.origo_legacy_friction_gate import (
     set_legacy_joint_friction_checked,
 )
 from origo.robots.origo import (

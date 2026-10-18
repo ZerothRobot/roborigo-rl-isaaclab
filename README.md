@@ -100,7 +100,7 @@ origo-rl-isaaclab/
 | `Origo-Tracking-Play-v0` | 回放 / 导出 |
 | `Origo-Tracking-Run-v0` | 跑步（放宽终止阈值） |
 
-> `source/origo/origo/assets/origo/` 内部的文件名与符号名（`edu3_*`、`EDU3_NQJ13_TRAINABLE_CFG` 等）
+> `source/origo/origo/assets/origo/` 内部的文件名与符号名已统一为 `origo.*` 与 `ORIGO_*`。
 > 保持资产包原样不动；扩展代码对外只用 `ORIGO_*` 命名。
 
 ---
@@ -126,7 +126,7 @@ python scripts/csv_to_npz.py --robot origo \
 # 4) MuJoCo sim2sim 交叉验证
 python scripts/sim2sim.py --robot origo \
     --motion_file source/motion/origo/npz/run1_subject2.npz \
-    --xml_path source/origo/origo/assets/origo/mjcf/edu3_nqj13_trainable_fullbody.xml \
+    --xml_path source/origo/origo/assets/origo/mjcf/origo.xml \
     --policy_path /path/to/origo_policy.onnx --loop
 ```
 
@@ -138,7 +138,7 @@ python scripts/sim2sim.py --robot origo \
 
 - [x] 迁入 Isaac Lab 扩展与脚本，重命名为 `origo`
 - [x] 补上来源与归属声明（`THIRD_PARTY_NOTICES.md`、`LICENSES/`、脚本与文档页眉）
-- [x] 在已装 Isaac Lab 的 `edu3_isaaclab` 环境里验证扩展可加载：三个任务
+- [x] 在已装 Isaac Lab 的环境里验证扩展可加载：三个任务
       （`Origo-Tracking-v0` / `-Play-v0` / `-Run-v0`）注册成功，
       `parse_env_cfg("Origo-Tracking-v0")` 构建出 `OrigoFlatEnvCfg`，
       USD 解析到本仓库的 `source/origo/origo/assets/origo/usd/`、21 个关节

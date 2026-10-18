@@ -2,7 +2,7 @@
 
 Usage Examples:
     python sim2sim.py --robot origo --motion_file source/motion/origo/npz/run1_subject2.npz \
-    --xml_path source/origo/origo/assets/origo/mjcf/edu3_nqj13_trainable_fullbody.xml \
+    --xml_path source/origo/origo/assets/origo/mjcf/origo.xml \
     --policy_path /path/to/origo_policy.onnx --motion_speed_scale 1.5 --loop
 """
 
@@ -34,7 +34,7 @@ ROBOT_CONFIGS = {
         "anchor_body_name": "torso_link",
         # New Origo NPZ files carry body_names; this is only a legacy fallback.
         "motion_anchor_body_index": 13,
-        "default_xml": "source/origo/origo/assets/origo/mjcf/edu3_nqj13_trainable_fullbody.xml",
+        "default_xml": "source/origo/origo/assets/origo/mjcf/origo.xml",
         "default_motion_speed_scale": 1.0,
         "joint_names": [
             "left_thigh_pitch_joint",
@@ -100,7 +100,7 @@ def get_obs(data, ref_body_id: int | None = None):
     """Extracts an observation from the mujoco data structure.
 
     ``orientation`` / ``angular-velocity`` 所需的量在 Origo 的 MJCF 里没有 sensor 可读：
-    该资产的 ``<sensor>`` 段为空（与上游 edu3 同名 MJCF 一致，且其 SHA256 记录在
+    该资产的 ``<sensor>`` 段为空（与权威 Origo MJCF 一致，且其 SHA256 记录在
     ``asset_manifest.json`` 中，不宜为运行期需要而改动）。这里直接由自由关节状态导出，
     与 framequat + gyro 的语义逐项对应：
 

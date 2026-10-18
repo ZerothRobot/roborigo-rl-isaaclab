@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from origo.assets.origo.isaaclab import EDU3_NQJ13_TRAINABLE_CFG
+from origo.assets.origo.isaaclab import ORIGO_TRAINABLE_CFG
 
 
 # Keep this order identical to the Origo MJCF/URDF and to the motion NPZ files
@@ -108,5 +108,5 @@ ORIGO_JOINT_VELOCITY_LIMITS = {
     },
 }
 
-ORIGO_CFG = EDU3_NQJ13_TRAINABLE_CFG
+ORIGO_CFG = ORIGO_TRAINABLE_CFG
 

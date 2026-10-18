@@ -22,5 +22,5 @@ python -m pip install -e source/origo
 | `origo/tasks/tracking/config/origo/` | Origo 的任务注册与 PPO 配置 |
 | `origo/utils/` | ONNX 策略导出与自定义 runner |
 
-> `origo/assets/origo/` 内部的文件名与符号名（`edu3_*`、`EDU3_NQJ13_TRAINABLE_CFG` 等）
+> `origo/assets/origo/` 内部的文件名与符号名已统一为 `origo.*` 与 `ORIGO_*`。
 > 保持资产包原样不动；扩展代码对外只用 `ORIGO_*` 命名。
