@@ -29,6 +29,8 @@ parser.add_argument("--video_length", type=int, default=200, help="Length of the
 parser.add_argument("--video_interval", type=int, default=2000, help="Interval between video recordings (in steps).")
 parser.add_argument("--num_envs", type=int, default=None, help="Number of environments to simulate.")
 parser.add_argument("--task", type=str, default=None, help="Name of the task.")
+parser.add_argument("--algorithm", choices=("ppo", "amp"), default="ppo", help="训练算法。")
+parser.add_argument("--amp_motion_files", nargs="+", default=None, help="AMP 专家动作 NPZ 路径列表。")
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
 parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy training iterations.")
 parser.add_argument("--registry_name", type=str, required=False, help="The name of the wand registry.")
@@ -89,16 +91,34 @@ def default_motion_file(task_name: str) -> str:
 
 @hydra_task_config(args_cli.task, "rsl_rl_cfg_entry_point")
 def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
-    """Train with RSL-RL agent."""
+    """Train with PPO or AMP-PPO."""
+    amp_task = args_cli.algorithm == "amp" or args_cli.task in {
+        "Origo-AMP-Tracking-v0",
+        "Origo-AMP-Omni-v0",
+    }
+    if args_cli.task == "Origo-AMP-Omni-v0":
+        from origo.tasks.amp_locomotion.config.origo.agents.amp_ppo_cfg import OrigoOmniAMPRunnerCfg
+
+        agent_cfg = OrigoOmniAMPRunnerCfg()
+    elif amp_task:
+        from origo.tasks.tracking.config.origo.agents.amp_ppo_cfg import OrigoFlatAMPRunnerCfg
+
+        agent_cfg = OrigoFlatAMPRunnerCfg()
+
     # override configurations with non-hydra CLI arguments
     agent_cfg = cli_args.update_rsl_rl_cfg(agent_cfg, args_cli)
     env_cfg.scene.num_envs = args_cli.num_envs if args_cli.num_envs is not None else env_cfg.scene.num_envs
     agent_cfg.max_iterations = (
         args_cli.max_iterations if args_cli.max_iterations is not None else agent_cfg.max_iterations
     )
-    env_cfg.commands.motion.motion_file = args_cli.motion_file or default_motion_file(args_cli.task)
-    if args_cli.motion_speed_scale is not None:
-        env_cfg.commands.motion.motion_speed_scale = args_cli.motion_speed_scale
+    if hasattr(env_cfg.commands, "motion"):
+        env_cfg.commands.motion.motion_file = args_cli.motion_file or default_motion_file(args_cli.task)
+        if args_cli.motion_speed_scale is not None:
+            env_cfg.commands.motion.motion_speed_scale = args_cli.motion_speed_scale
+        if amp_task:
+            from origo.tasks.tracking.config.origo.amp_obs_cfg import OrigoAMPObsCfg
+
+            env_cfg.observations.amp = OrigoAMPObsCfg()
 
     # set the environment seed
     # note: certain randomizations occur in the environment initialization so we set the seed here
@@ -148,15 +168,49 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     if isinstance(env.unwrapped, DirectMARLEnv):
         env = multi_agent_to_single_agent(env)
 
-    # wrap around environment for rsl-rl
-    env = RslRlVecEnvWrapper(env)
+    if amp_task:
+        try:
+            from origo.utils.amp.amp_wrapper import AMPEnvWrapper
+            from origo.utils.amp.rsl_rl_amp.runners.amp_on_policy_runner import AMPOnPolicyRunner
+        except ImportError as exc:
+            raise RuntimeError("AMP components could not be imported from the Origo extension.") from exc
 
-    # create runner from rsl-rl
-    runner = OnPolicyRunner(
-        env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device
-    )
-    # write git state to logs
-    runner.add_git_repo_to_log(__file__)
+        from origo.utils.amp.dataset import OrigoMotionDataset
+
+        robot = env.unwrapped.scene["robot"]
+        if args_cli.amp_motion_files:
+            amp_motion_files = args_cli.amp_motion_files
+        elif args_cli.task == "Origo-AMP-Omni-v0":
+            repository = pathlib.Path(__file__).resolve().parents[1]
+            motion_dir = repository / "source/motion/origo/amp_omni"
+            amp_motion_files = [str(path) for path in sorted(motion_dir.glob("*.npz"))]
+            if not amp_motion_files:
+                raise FileNotFoundError(f"No AMP expert NPZ files found in {motion_dir}; pass --amp_motion_files.")
+        else:
+            amp_motion_files = [env_cfg.commands.motion.motion_file]
+        motion_dataset = OrigoMotionDataset(
+            amp_motion_files,
+            robot,
+            env.unwrapped.device,
+            agent_cfg.amp_obs_terms,
+            transition_dt=env.unwrapped.step_dt,
+        )
+        env = AMPEnvWrapper(env, motion_dataset=motion_dataset)
+        runner_cfg = agent_cfg.to_dict()
+        runner_cfg["amp_data"] = {"motion_files": amp_motion_files}
+        runner_cfg["amp_reward_coef"] = agent_cfg.amp_reward_coef
+        runner_cfg["amp_task_reward_lerp"] = agent_cfg.amp_task_reward_lerp
+        runner_cfg["amp_discr_hidden_dims"] = agent_cfg.amp_discr_hidden_dims
+        runner_cfg["amp_min_normalized_std"] = 0.0
+        runner_cfg["algorithm"]["class_name"] = "AMPPPO"
+        runner_cfg["algorithm"]["amp_replay_buffer_size"] = agent_cfg.amp_replay_buffer_size
+        runner = AMPOnPolicyRunner(env, runner_cfg, log_dir=log_dir, device=agent_cfg.device)
+    else:
+        env = RslRlVecEnvWrapper(env)
+        runner = OnPolicyRunner(env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device)
+
+    if hasattr(runner, "add_git_repo_to_log"):
+        runner.add_git_repo_to_log(__file__)
     # save resume path before creating a new log_dir
     if agent_cfg.resume:
         # get path to previous checkpoint

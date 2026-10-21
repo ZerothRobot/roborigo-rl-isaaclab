@@ -78,9 +78,10 @@ origo-rl-isaaclab/
 │   │   └── origo/
 │   │       ├── robots/origo.py          # 关节顺序、跟踪 body、动作缩放、速度上限
 │   │       ├── assets/origo/            # URDF / MJCF / USD / 网格 / 训练化资产包
-│   │       ├── tasks/tracking/          # 跟踪任务的 MDP 与配置（config/origo 注册任务）
-│   │       └── utils/                   # ONNX 策略导出、自定义 runner
-│   └── motion/origo/                    # 参考动作：csv（重定向输出）/ npz（训练输入）
+│   │       ├── tasks/tracking/          # 动作追踪与 AMP 动作追踪
+│   │       ├── tasks/amp_locomotion/     # AMP 全向速度控制
+│   │       └── utils/                   # ONNX 导出、AMP-PPO 与自定义 runner
+│   └── motion/origo/                    # 参考动作与 AMP 全向走跑专家数据
 └── scripts/
     ├── train.py                         # RSL-RL 训练入口
     ├── play.py                          # 回放 / 导出 ONNX
@@ -98,7 +99,9 @@ origo-rl-isaaclab/
 |---|---|
 | `Origo-Tracking-v0` | 训练（自适应采样） |
 | `Origo-Tracking-Play-v0` | 回放 / 导出 |
-| `Origo-Tracking-Run-v0` | 跑步（放宽终止阈值） |
+| `Origo-Tracking-Run-v0` | 跑步追踪（放宽终止阈值） |
+| `Origo-AMP-Tracking-v0` | AMP 动作追踪 |
+| `Origo-AMP-Omni-v0` | AMP 全向速度控制（前后、侧向、偏航及站立） |
 
 > `source/origo/origo/assets/origo/` 内部的文件名与符号名已统一为 `origo.*` 与 `ORIGO_*`。
 > 保持资产包原样不动；扩展代码对外只用 `ORIGO_*` 命名。
@@ -108,22 +111,24 @@ origo-rl-isaaclab/
 ## 使用
 
 ```bash
-# 0) 先按 Isaac Lab 官方文档安装 Isaac Lab / Isaac Sim，并激活其 Python 环境
-#    然后在本仓库目录内安装扩展：
+# 0) 激活已安装 Isaac Sim / Isaac Lab 的环境；后续命令在本仓库根目录执行
+conda activate edu3_isaaclab
+
+# 1) 安装本仓库扩展
 python -m pip install -e source/origo
 
-# 1) 训练
+# 2) 训练
 python scripts/train.py --task Origo-Tracking-v0 --headless
 
-# 2) 回放 / 导出 ONNX
+# 3) 回放 / 导出 ONNX
 python scripts/play.py --task Origo-Tracking-Play-v0
 
-# 3) 参考动作：重定向好的 CSV → 训练用 NPZ
+# 4) 参考动作：重定向好的 CSV → 训练用 NPZ
 python scripts/csv_to_npz.py --robot origo \
     --input_file source/motion/origo/csv/dance1_subject2.csv --input_fps 30 \
     --output_name source/motion/origo/npz/dance1_subject2 --output_fps 50
 
-# 4) MuJoCo sim2sim 交叉验证
+# 5) MuJoCo sim2sim 交叉验证
 python scripts/sim2sim.py --robot origo \
     --motion_file source/motion/origo/npz/run1_subject2.npz \
     --xml_path source/origo/origo/assets/origo/mjcf/origo.xml \
@@ -138,12 +143,9 @@ python scripts/sim2sim.py --robot origo \
 
 - [x] 迁入 Isaac Lab 扩展与脚本，重命名为 `origo`
 - [x] 补上来源与归属声明（`THIRD_PARTY_NOTICES.md`、`LICENSES/`、脚本与文档页眉）
-- [x] 在已装 Isaac Lab 的环境里验证扩展可加载：三个任务
-      （`Origo-Tracking-v0` / `-Play-v0` / `-Run-v0`）注册成功，
-      `parse_env_cfg("Origo-Tracking-v0")` 构建出 `OrigoFlatEnvCfg`，
-      USD 解析到本仓库的 `source/origo/origo/assets/origo/usd/`、21 个关节
-      （以 `PYTHONPATH=source/origo` 直接加载，未改动该 Conda 环境）
-- [ ] 跑通一次完整的短训练与 `play`（上面的验证只到 env cfg 构建，未做仿真步进）
+- [x] 验证五个任务注册，并能解析 track、AMP track、AMP omni 的环境与训练配置
+- [x] 三类训练任务分别完成 2 个环境、1 次 PPO/AMP-PPO 更新（每次 48 个仿真步）
+- [ ] 完成 `play` 回放验证
 - [ ] 显式声明所依据的 `origo-description` 版本
 - [ ] 与 `origo-rl-mjlab` 对齐奖励项与动作缩放
 - [ ] 用 `source/motion/origo/` 的成熟动作替换当前的探索性动作
@@ -165,3 +167,34 @@ python scripts/sim2sim.py --robot origo \
 两者兼容，但上游的版权与许可声明必须保留 —— 见
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 与 [`LICENSES/`](LICENSES/)，
 并已登记在全工作区总表 [`../origo/THIRD_PARTY_NOTICES.md`](../origo/THIRD_PARTY_NOTICES.md)。
+
+## AMP-PPO 训练
+
+本仓库在自身扩展中包含 AMP-PPO 算法、判别器、runner、Isaac Lab 环境包装和 Origo 专家动作适配，不依赖下载目录中的 beyondAMP 源码。训练应在现有 `edu3_isaaclab` Conda 环境中执行：
+
+```bash
+conda activate edu3_isaaclab
+python -m pip install -e source/origo
+python scripts/train.py --task Origo-AMP-Tracking-v0 --headless
+```
+
+AMP track 使用 Origo 已有的 动作追踪 NPZ（需包含 `joint_names`、`joint_pos`、`joint_vel`、`body_names`、`body_pos_w`、`body_quat_w`、`body_lin_vel_w` 和 `body_ang_vel_w`）。可通过 `--motion_file` 指定专家动作，`--num_envs`、`--max_iterations` 等参数仍可照常覆盖。AMP 判别器使用相对关节位置、关节速度及根刚体局部线/角速度；数据适配器根据动作文件中的名称重排关节，并检查必要字段。AMP 接入设计见 [`docs/amp-training-design.md`](docs/amp-training-design.md)。
+
+
+## AMP 全向速度训练
+
+AMP 训练包含独立的动作追踪与速度命令任务。全向任务默认读取本仓库携带的 14 个专家动作文件 `source/motion/origo/amp_omni/*.npz`，运行时不依赖其它仓库；也可通过 `--amp_motion_files` 指定一组专家动作文件。训练脚本通过 Isaac Lab 的 `AppLauncher` 启动 pip 安装的 Isaac Sim 5.0。
+
+```bash
+python scripts/train.py --task Origo-AMP-Omni-v0 --headless
+```
+
+最小训练检查可对三类任务各运行 1 次更新：
+
+```bash
+python scripts/train.py --task Origo-Tracking-v0 --headless --num_envs 2 --max_iterations 1
+python scripts/train.py --task Origo-AMP-Tracking-v0 --headless --num_envs 2 --max_iterations 1
+python scripts/train.py --task Origo-AMP-Omni-v0 --headless --num_envs 2 --max_iterations 1
+```
+
+AMP-PPO 算法实现、数据适配和任务边界见 [`docs/amp-training-design.md`](docs/amp-training-design.md) 与 [`docs/amp-omni-locomotion-design.md`](docs/amp-omni-locomotion-design.md)。

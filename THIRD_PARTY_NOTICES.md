@@ -112,3 +112,8 @@
 4. **如实标注来源。** 可以重写实现，既有归属声明一律保留。
 5. **动作数据不得越权分发。** `source/motion/origo/` 派生自 LAFAN1（CC BY-NC-ND），
    对外发布前必须逐项复核。
+
+
+### rsl_rl_amp —— AMP-PPO 算法组件
+
+AMP 实现已随本仓库打包，不在运行时导入或安装 beyondAMP。`source/origo/origo/utils/amp/rsl_rl_amp/` 中的 PPO/AMP 算法、网络、存储和工具代码基于 beyondAMP 所带的 `rsl_rl_amp`，其源码标注 NVIDIA 与 ETH Zurich 版权及 BSD-3-Clause；保留了相关源码文件的版权与许可证头。许可证文本见 [`LICENSES/rsl_rl_amp-BSD-3-Clause.txt`](LICENSES/rsl_rl_amp-BSD-3-Clause.txt)。Origo 环境包装器与专家动作适配在本仓库实现。
