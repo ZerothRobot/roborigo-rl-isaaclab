@@ -146,6 +146,16 @@ def main() -> None:
         cr = vec(motors[name].attrib["ctrlrange"])
         if max(abs(cr[0]+effort), abs(cr[1]-effort)) > 1e-8: errors.append(f"MJCF effort mismatch: {name}")
 
+    # IMU 合同：site 与三个 sensor 必须存在，且与生成器常量一致。
+    imu_sites = {s.attrib.get("name") for s in mj.findall(".//site")}
+    if build_contract.IMU_SITE_NAME not in imu_sites:
+        errors.append(f"MJCF IMU site missing: {build_contract.IMU_SITE_NAME}")
+    sensor_root = mj.find("sensor")
+    mj_sensors = {s.attrib.get("name") for s in sensor_root} if sensor_root is not None else set()
+    for imu_sensor in build_contract.IMU_SENSORS.values():
+        if imu_sensor not in mj_sensors:
+            errors.append(f"MJCF IMU sensor missing: {imu_sensor}")
+
     # 世界放置与场景几何：根 body 必须置于站立高度，worldbody 不得携带地面等场景几何。
     mj_world = mj.find("worldbody")
     root_bodies = mj_world.findall("body")

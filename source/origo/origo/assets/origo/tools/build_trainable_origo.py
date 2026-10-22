@@ -98,6 +98,18 @@ AXIS_OVERRIDES = {
 ROOT_LINK_NAME = "base_link"
 ROOT_STAND_HEIGHT = 0.368
 
+# IMU 安装定义：必须与 origo-description/config/imu.yaml 保持一致。
+# pos / quat_wxyz 目前为占位值（基座原点、单位姿态），实测后同步更新两处。
+IMU_SITE_NAME = "imu"
+IMU_MOUNT_POS = (0.0, 0.0, 0.0)
+IMU_MOUNT_QUAT_WXYZ = (1.0, 0.0, 0.0, 0.0)
+IMU_UPDATE_RATE_HZ = 200.0
+IMU_SENSORS = {
+    "gyro": "imu_ang_vel",
+    "velocimeter": "imu_lin_vel",
+    "accelerometer": "imu_lin_acc",
+}
+
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -244,6 +256,10 @@ def make_mjcf(urdf: ET.Element, out_path: Path) -> None:
                 ET.SubElement(body, "geom", type="sphere", size=sphere.attrib["radius"], **common)
             else:
                 raise RuntimeError(f"Unsupported collision on {link_name}")
+        if link_name == ROOT_LINK_NAME:
+            ET.SubElement(body, "site", name=IMU_SITE_NAME,
+                          pos=" ".join(fmt(v) for v in IMU_MOUNT_POS),
+                          quat=" ".join(fmt(v) for v in IMU_MOUNT_QUAT_WXYZ))
         for child_joint in children.get(link_name, []):
             add_link(body, child_joint.find("child").attrib["link"], child_joint)
 
@@ -255,6 +271,10 @@ def make_mjcf(urdf: ET.Element, out_path: Path) -> None:
         ET.SubElement(actuators, "motor", name=name + "_motor", joint=name,
                       gear="1", ctrllimited="true", ctrlrange=f"-{fmt(effort)} {fmt(effort)}",
                       forcelimited="true", forcerange=f"-{fmt(effort)} {fmt(effort)}")
+    sensors = ET.SubElement(model, "sensor")
+    ET.SubElement(sensors, "gyro", name=IMU_SENSORS["gyro"], site=IMU_SITE_NAME)
+    ET.SubElement(sensors, "velocimeter", name=IMU_SENSORS["velocimeter"], site=IMU_SITE_NAME)
+    ET.SubElement(sensors, "accelerometer", name=IMU_SENSORS["accelerometer"], site=IMU_SITE_NAME)
     ET.indent(model, space="  ")
     ET.ElementTree(model).write(out_path, encoding="utf-8", xml_declaration=True)
 
@@ -282,6 +302,14 @@ def main() -> None:
         "mjcf_sha256": sha256(mjcf_path),
         "links": 22, "joints": 21, "mass_kg": 9.2699999944,
         "measured_dynamics_source": "Zeroth engineer regression, 2026-05-20/21; output-side units",
+        "imu": {
+            "site": IMU_SITE_NAME,
+            "parent_link": ROOT_LINK_NAME,
+            "pos": list(IMU_MOUNT_POS),
+            "quat_wxyz": list(IMU_MOUNT_QUAT_WXYZ),
+            "update_rate_hz": IMU_UPDATE_RATE_HZ,
+            "sensors": dict(IMU_SENSORS),
+        },
         "limits": {k: {"lower": v[0], "upper": v[1], "effort": v[2], "velocity": v[3],
                         "armature": armature(k),
                         "coulomb_friction_nm": measured_dynamics(k)[0],

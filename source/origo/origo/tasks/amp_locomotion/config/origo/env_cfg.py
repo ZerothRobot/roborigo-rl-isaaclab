@@ -17,6 +17,7 @@ from origo.assets.origo.isaaclab.origo_legacy_friction_gate import set_legacy_jo
 from origo.robots.origo import ORIGO_ACTION_SCALE, ORIGO_JOINT_NAMES, ORIGO_CFG
 from origo.tasks.amp_locomotion import mdp as omni_mdp
 from origo.tasks.amp_locomotion.mdp.commands import OmniVelocityCommandCfg
+from origo.tasks.tracking.mdp.observations import imu_ang_vel, imu_projected_gravity
 from origo.tasks.tracking.tracking_env_cfg import TrackingEnvCfg
 
 
@@ -44,8 +45,9 @@ class OmniObservationsCfg:
 
     @configclass
     class PolicyCfg(ObsGroup):
-        base_ang_vel = ObsTerm(func=mdp.base_ang_vel, noise=Unoise(n_min=-0.2, n_max=0.2))
-        projected_gravity = ObsTerm(func=mdp.projected_gravity, noise=Unoise(n_min=-0.05, n_max=0.05))
+        # 维度 72：3 + 3 + 3 + 21 + 21 + 21；角速度与重力取自 IMU。
+        base_ang_vel = ObsTerm(func=imu_ang_vel, noise=Unoise(n_min=-0.2, n_max=0.2))
+        projected_gravity = ObsTerm(func=imu_projected_gravity, noise=Unoise(n_min=-0.05, n_max=0.05))
         velocity_commands = ObsTerm(func=mdp.generated_commands, params={"command_name": "base_velocity"})
         joint_pos = ObsTerm(func=mdp.joint_pos_rel, noise=Unoise(n_min=-0.01, n_max=0.01))
         joint_vel = ObsTerm(func=mdp.joint_vel_rel, noise=Unoise(n_min=-0.5, n_max=0.5))

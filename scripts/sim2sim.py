@@ -99,10 +99,9 @@ def matrix_from_quat(quaternions: torch.Tensor) -> torch.Tensor:
 def get_obs(data, ref_body_id: int | None = None):
     """Extracts an observation from the mujoco data structure.
 
-    ``orientation`` / ``angular-velocity`` 所需的量在 Origo 的 MJCF 里没有 sensor 可读：
-    该资产的 ``<sensor>`` 段为空（与权威 Origo MJCF 一致，且其 SHA256 记录在
-    ``asset_manifest.json`` 中，不宜为运行期需要而改动）。这里直接由自由关节状态导出，
-    与 framequat + gyro 的语义逐项对应：
+    ``orientation`` / ``angular-velocity`` 直接由自由关节状态导出，与 MJCF 中
+    ``imu`` site 的 ``imu_quat`` / ``imu_ang_vel`` 语义逐项对应；这样 sim2sim
+    不依赖 MJCF 是否带 sensor（权威资产当前已带 ``imu_ang_vel``）：
 
     - ``quat``   = ``qpos[3:7]``，root free joint 的 wxyz 姿态，等价 framequat；
     - ``omega``  = ``qvel[3:6]``（世界系角速度）旋转到 root 体系，等价 body-frame gyro。
@@ -229,8 +228,8 @@ def pd_control(target_q, q, kp, target_dq, dq, kd):
 def create_observation_origo(obs, motioninput, anchor_pos_b, anchor_ori_b, base_lin_vel, omega, qpos_seq, qvel_seq, prev_action_processed, joint_pos_array_seq, num_actions):
     """Create the Origo observation (120-dim, matches the training PolicyCfg order).
 
-    Order: command(46) + motion_anchor_pos_b(3) + motion_anchor_ori_b(6)
-           + base_lin_vel(3) + base_ang_vel(3) + joint_pos(23) + joint_vel(23) + actions(23)
+    Order: command(42) + motion_anchor_pos_b(3) + motion_anchor_ori_b(6)
+           + base_lin_vel(3) + base_ang_vel(3) + joint_pos(21) + joint_vel(21) + actions(21)
     """
     offset = 0
     cmd_size = len(motioninput)

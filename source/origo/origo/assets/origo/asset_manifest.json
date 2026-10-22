@@ -3,11 +3,23 @@
   "source_raw_urdf": "(内部 SolidWorks 导出，路径不入库；见 source_raw_sha256)",
   "source_raw_sha256": "e3a444c38e1a975d5fdf66d5121eab74b7e5858da714aff48965aecdfe0439e9",
   "urdf_sha256": "bcda958552470bc1a62c2aeb991f1315e5ecc5a08de9eccca7aec746a9d822af",
-  "mjcf_sha256": "e87a917a331d5513d191091323804ef8711eea35ebf517e80dd5e459903d1d55",
+  "mjcf_sha256": "eae0c9baacae154995deee5013f6c18560d11943fc40a7cbccd08d27c1a6aa50",
   "links": 22,
   "joints": 21,
   "mass_kg": 9.2699999944,
   "measured_dynamics_source": "Zeroth engineer regression, 2026-05-20/21; output-side units",
+  "imu": {
+    "site": "imu",
+    "parent_link": "base_link",
+    "pos": [0.0, 0.0, 0.0],
+    "quat_wxyz": [1.0, 0.0, 0.0, 0.0],
+    "update_rate_hz": 200.0,
+    "sensors": {
+      "gyro": "imu_ang_vel",
+      "velocimeter": "imu_lin_vel",
+      "accelerometer": "imu_lin_acc"
+    }
+  },
   "limits": {
     "left_thigh_pitch_joint": {
       "lower": -1.5708,

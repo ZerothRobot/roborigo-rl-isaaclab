@@ -139,6 +139,28 @@ python scripts/sim2sim.py --robot origo \
 
 ---
 
+## IMU 与部署契约
+
+- 资产：`mjcf/origo.xml` 的 `imu` site 与 `imu_ang_vel` / `imu_lin_vel` / `imu_lin_acc`；
+  Isaac Lab 用 `ImuCfg` 挂在 `base_link`，offset 取 `origo-description/config/imu.yaml`。
+- 训练：tracking actor 120 维，`base_ang_vel` 读 IMU；AMP actor 72 维，
+  `base_ang_vel` / `projected_gravity` 读 IMU。
+- 维度不变：tracking 120/228，AMP 72/75；只替换取数来源。
+
+与 `origo-deploy` 的差异（部署策略是 120 维学生契约）：
+
+- 部署侧 42–44 槽位固定 0，51–53 槽位填参考 root 线速度；训练侧仍是仿真观测。
+- 部署侧 gyro 可经 20 ms 一阶低通（`speech_ft3` 契约），训练侧是原始 IMU 角速度。
+- 部署侧可对 quaternion 施加 pitch/roll 常值偏置，训练侧没有。
+- 当前 `quat_wxyz` 为单位四元数，`motion_anchor_ori_b` 仍由 torso link 姿态计算；
+  若改成非单位安装旋转，需把该观测改为“IMU 四元数 × torso yaw”，否则姿态通道
+  不会反映安装旋转。
+
+因此，训练侧导出的策略不能直接视为部署学生契约；若要做可直接部署的学生策略，需在
+训练侧复现上述槽位替换、低通与偏置。
+
+---
+
 ## 现状与计划
 
 - [x] 迁入 Isaac Lab 扩展与脚本，重命名为 `origo`

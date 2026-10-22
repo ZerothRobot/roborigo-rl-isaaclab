@@ -23,7 +23,7 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.scene import InteractiveSceneCfg
-from isaaclab.sensors import ContactSensorCfg
+from isaaclab.sensors import ContactSensorCfg, ImuCfg
 from isaaclab.terrains import TerrainImporterCfg
 
 ##
@@ -33,6 +33,11 @@ from isaaclab.utils import configclass
 from isaaclab.utils.noise import AdditiveUniformNoiseCfg as Unoise
 
 import origo.tasks.tracking.mdp as mdp
+from origo.robots.origo import (
+    IMU_MOUNT_POS,
+    IMU_MOUNT_QUAT_WXYZ,
+    IMU_UPDATE_PERIOD_S,
+)
 
 ##
 # 场景定义
@@ -101,6 +106,16 @@ class MySceneCfg(InteractiveSceneCfg):
         debug_vis=True                      # 启用调试可视化
     )
 
+    # IMU：挂在 base_link 刚体上，安装位姿取 origo-description/config/imu.yaml。
+    # 姿态与角速度输出在 IMU 体系；offset 为恒等时与 base_link 体系一致。
+    imu = ImuCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/base_link",
+        offset=ImuCfg.OffsetCfg(pos=IMU_MOUNT_POS, rot=IMU_MOUNT_QUAT_WXYZ),
+        update_period=IMU_UPDATE_PERIOD_S,
+        history_length=0,
+        debug_vis=False,
+    )
+
 
 ##
 # MDP设置 (马尔可夫决策过程)
@@ -159,6 +174,8 @@ class ObservationsCfg:
         包含有噪声的观察，用于训练鲁棒的策略。观察项顺序会被保持。
         """
 
+        # 维度 120：42 + 3 + 6 + 3 + 3 + 21 + 21 + 21；base_ang_vel 取自 IMU。
+
         # 观察项定义（保持顺序）
         command = ObsTerm(
             func=mdp.generated_commands, 
@@ -183,8 +200,8 @@ class ObservationsCfg:
         )
         
         base_ang_vel = ObsTerm(
-            func=mdp.base_ang_vel, 
-            noise=Unoise(n_min=-0.2, n_max=0.2)    # 基座角速度噪声
+            func=mdp.imu_ang_vel,
+            noise=Unoise(n_min=-0.2, n_max=0.2)    # IMU 角速度噪声
         )
         
         joint_pos = ObsTerm(
@@ -210,6 +227,8 @@ class ObservationsCfg:
         包含无噪声的精确观察，以及额外的特权信息（如身体位置/方向）。
         用于训练评论家网络进行价值函数估计。
         """
+
+        # 维度 228：120 + body_pos 36 + body_ori 72。
         
         command = ObsTerm(
             func=mdp.generated_commands, 
@@ -237,7 +256,7 @@ class ObservationsCfg:
         )  # 机器人身体方向（特权信息）
         
         base_lin_vel = ObsTerm(func=mdp.base_lin_vel)     # 基座线速度（无噪声）
-        base_ang_vel = ObsTerm(func=mdp.base_ang_vel)     # 基座角速度（无噪声）
+        base_ang_vel = ObsTerm(func=mdp.imu_ang_vel)      # IMU 角速度（无噪声）
         joint_pos = ObsTerm(func=mdp.joint_pos_rel)       # 关节位置（无噪声）
         joint_vel = ObsTerm(func=mdp.joint_vel_rel)       # 关节速度（无噪声）
         actions = ObsTerm(func=mdp.last_action)           # 上一步动作

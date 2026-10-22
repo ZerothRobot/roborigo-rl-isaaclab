@@ -22,6 +22,26 @@ ASSET_ROOT = Path(__file__).resolve().parents[1]
 URDF_PATH = ASSET_ROOT / "urdf" / "origo.urdf"
 USD_PATH = ASSET_ROOT / "usd" / "origo_body_trainable_fullbody.usd"
 MANIFEST = json.loads((ASSET_ROOT / "asset_manifest.json").read_text(encoding="utf-8"))
+
+# IMU 安装位姿：与 origo-description/config/imu.yaml 一致，由生成器写入 manifest。
+IMU_SITE_NAME: str = str(MANIFEST["imu"]["site"])
+IMU_MOUNT_POS: tuple[float, float, float] = (
+    float(MANIFEST["imu"]["pos"][0]),
+    float(MANIFEST["imu"]["pos"][1]),
+    float(MANIFEST["imu"]["pos"][2]),
+)
+IMU_MOUNT_QUAT_WXYZ: tuple[float, float, float, float] = (
+    float(MANIFEST["imu"]["quat_wxyz"][0]),
+    float(MANIFEST["imu"]["quat_wxyz"][1]),
+    float(MANIFEST["imu"]["quat_wxyz"][2]),
+    float(MANIFEST["imu"]["quat_wxyz"][3]),
+)
+IMU_UPDATE_RATE_HZ: float = float(MANIFEST["imu"]["update_rate_hz"])
+IMU_UPDATE_PERIOD_S: float = 1.0 / IMU_UPDATE_RATE_HZ
+IMU_GYRO_SENSOR: str = str(MANIFEST["imu"]["sensors"]["gyro"])
+IMU_VELOCIMETER_SENSOR: str = str(MANIFEST["imu"]["sensors"]["velocimeter"])
+IMU_ACCELEROMETER_SENSOR: str = str(MANIFEST["imu"]["sensors"]["accelerometer"])
+
 CONTACT_MATERIAL_CFG = sim_utils.RigidBodyMaterialCfg(
     friction_combine_mode="multiply",
     restitution_combine_mode="multiply",

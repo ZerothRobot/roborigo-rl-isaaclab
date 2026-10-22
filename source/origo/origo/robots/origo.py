@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
-from origo.assets.origo.isaaclab import ORIGO_TRAINABLE_CFG
+from origo.assets.origo.isaaclab import (  # noqa: F401
+    IMU_GYRO_SENSOR,
+    IMU_MOUNT_POS,
+    IMU_MOUNT_QUAT_WXYZ,
+    IMU_SITE_NAME,
+    IMU_UPDATE_PERIOD_S,
+    IMU_UPDATE_RATE_HZ,
+    ORIGO_TRAINABLE_CFG,
+)
 
 
 # Keep this order identical to the Origo MJCF/URDF and to the motion NPZ files
