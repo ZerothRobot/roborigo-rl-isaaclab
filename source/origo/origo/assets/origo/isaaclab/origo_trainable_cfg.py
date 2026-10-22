@@ -24,7 +24,7 @@ USD_PATH = ASSET_ROOT / "usd" / "origo_body_trainable_fullbody.usd"
 MANIFEST = json.loads((ASSET_ROOT / "asset_manifest.json").read_text(encoding="utf-8"))
 
 # IMU 安装位姿：与 origo-description/config/imu.yaml 一致，由生成器写入 manifest。
-IMU_SITE_NAME: str = str(MANIFEST["imu"]["site"])
+IMU_SITE_NAME: str = str(MANIFEST["imu"]["name"])
 IMU_MOUNT_POS: tuple[float, float, float] = (
     float(MANIFEST["imu"]["pos"][0]),
     float(MANIFEST["imu"]["pos"][1]),
@@ -38,9 +38,18 @@ IMU_MOUNT_QUAT_WXYZ: tuple[float, float, float, float] = (
 )
 IMU_UPDATE_RATE_HZ: float = float(MANIFEST["imu"]["update_rate_hz"])
 IMU_UPDATE_PERIOD_S: float = 1.0 / IMU_UPDATE_RATE_HZ
+IMU_QUATERNION_SENSOR: str = str(MANIFEST["imu"]["sensors"]["quaternion"])
 IMU_GYRO_SENSOR: str = str(MANIFEST["imu"]["sensors"]["gyro"])
 IMU_VELOCIMETER_SENSOR: str = str(MANIFEST["imu"]["sensors"]["velocimeter"])
 IMU_ACCELEROMETER_SENSOR: str = str(MANIFEST["imu"]["sensors"]["accelerometer"])
+
+# 从 manifest 派生动作缩放与关节速度上限，避免消费者硬编码与描述漂移。
+ORIGO_ACTION_SCALE: dict[str, float] = {
+    name: float(values["action_scale"]) for name, values in MANIFEST["limits"].items()
+}
+ORIGO_JOINT_VELOCITY_LIMITS: dict[str, float] = {
+    name: float(values["velocity"]) for name, values in MANIFEST["limits"].items()
+}
 
 CONTACT_MATERIAL_CFG = sim_utils.RigidBodyMaterialCfg(
     friction_combine_mode="multiply",
@@ -76,32 +85,20 @@ ORIGO_TRAINABLE_CFG = ArticulationCfg(
         ),
     ),
     init_state=ArticulationCfg.InitialStateCfg(
-        pos=(0.0, 0.0, 0.40),
-        joint_pos={
-            "left_thigh_pitch_joint": -0.10,
-            "right_thigh_pitch_joint": 0.10,
-            "left_knee_joint": 0.30,
-            "right_knee_joint": -0.30,
-            "left_ankle_pitch_joint": -0.20,
-            "right_ankle_pitch_joint": 0.20,
-            "left_arm_pitch_joint": -0.15,
-            "right_arm_pitch_joint": 0.15,
-            "left_arm_roll_joint": 0.05,
-            "right_arm_roll_joint": -0.05,
-            "left_elbow_pitch_joint": 0.60,
-            "right_elbow_pitch_joint": -0.60,
-        },
+        pos=tuple(MANIFEST["initial_state"]["base_position"]),
+        joint_pos=dict(MANIFEST["initial_state"]["joint_positions"]),
         joint_vel={".*": 0.0},
     ),
     soft_joint_pos_limit_factor=0.90,
+    # effort_limit 与 effort_limit_sim 均取 manifest 的 25/10 Nm，与 USD maxForce 同源。
     actuators={
         "hip_pitch_and_knee": MeasuredFrictionDelayedPDActuatorCfg(
             joint_names_expr=[".*_thigh_pitch_joint", ".*_knee_joint"],
-            effort_limit=_joint_value("left_knee_joint", "effort"),
-            effort_limit_sim=1.0e9,
+            effort_limit=_joint_value("left_knee_joint", "effort_limit_sim"),
+            effort_limit_sim=_joint_value("left_knee_joint", "effort_limit_sim"),
             velocity_limit_sim=_joint_value("left_knee_joint", "velocity"),
-            stiffness=100.0,
-            damping=3.0,
+            stiffness=_joint_value("left_knee_joint", "stiffness"),
+            damping=_joint_value("left_knee_joint", "damping"),
             armature=_joint_value("left_knee_joint", "armature"),
             friction=0.0,
             coulomb_friction_nm=_joint_value("left_knee_joint", "coulomb_friction_nm"),
@@ -111,11 +108,11 @@ ORIGO_TRAINABLE_CFG = ArticulationCfg(
         ),
         "lateral_hip_and_waist": MeasuredFrictionDelayedPDActuatorCfg(
             joint_names_expr=[".*_thigh_yaw_joint", ".*_thigh_roll_joint", "torso_joint"],
-            effort_limit=_joint_value("torso_joint", "effort"),
-            effort_limit_sim=1.0e9,
+            effort_limit=_joint_value("torso_joint", "effort_limit_sim"),
+            effort_limit_sim=_joint_value("torso_joint", "effort_limit_sim"),
             velocity_limit_sim=_joint_value("torso_joint", "velocity"),
-            stiffness=80.0,
-            damping=2.5,
+            stiffness=_joint_value("torso_joint", "stiffness"),
+            damping=_joint_value("torso_joint", "damping"),
             armature=_joint_value("torso_joint", "armature"),
             friction=0.0,
             coulomb_friction_nm=_joint_value("torso_joint", "coulomb_friction_nm"),
@@ -125,11 +122,11 @@ ORIGO_TRAINABLE_CFG = ArticulationCfg(
         ),
         "ankles": MeasuredFrictionDelayedPDActuatorCfg(
             joint_names_expr=[".*_ankle_pitch_joint", ".*_ankle_roll_joint"],
-            effort_limit=_joint_value("left_ankle_pitch_joint", "effort"),
-            effort_limit_sim=1.0e9,
+            effort_limit=_joint_value("left_ankle_pitch_joint", "effort_limit_sim"),
+            effort_limit_sim=_joint_value("left_ankle_pitch_joint", "effort_limit_sim"),
             velocity_limit_sim=_joint_value("left_ankle_pitch_joint", "velocity"),
-            stiffness=40.0,
-            damping=1.5,
+            stiffness=_joint_value("left_ankle_pitch_joint", "stiffness"),
+            damping=_joint_value("left_ankle_pitch_joint", "damping"),
             armature=_joint_value("left_ankle_pitch_joint", "armature"),
             friction=0.0,
             coulomb_friction_nm=_joint_value("left_ankle_pitch_joint", "coulomb_friction_nm"),
@@ -139,11 +136,11 @@ ORIGO_TRAINABLE_CFG = ArticulationCfg(
         ),
         "arms": MeasuredFrictionDelayedPDActuatorCfg(
             joint_names_expr=[".*_arm_.*_joint", ".*_elbow_pitch_joint"],
-            effort_limit=_joint_value("left_arm_pitch_joint", "effort"),
-            effort_limit_sim=1.0e9,
+            effort_limit=_joint_value("left_arm_pitch_joint", "effort_limit_sim"),
+            effort_limit_sim=_joint_value("left_arm_pitch_joint", "effort_limit_sim"),
             velocity_limit_sim=_joint_value("left_arm_pitch_joint", "velocity"),
-            stiffness=30.0,
-            damping=1.2,
+            stiffness=_joint_value("left_arm_pitch_joint", "stiffness"),
+            damping=_joint_value("left_arm_pitch_joint", "damping"),
             armature=_joint_value("left_arm_pitch_joint", "armature"),
             friction=0.0,
             coulomb_friction_nm=_joint_value("left_arm_pitch_joint", "coulomb_friction_nm"),

@@ -9,6 +9,8 @@ from origo.assets.origo.isaaclab import (  # noqa: F401
     IMU_SITE_NAME,
     IMU_UPDATE_PERIOD_S,
     IMU_UPDATE_RATE_HZ,
+    ORIGO_ACTION_SCALE,
+    ORIGO_JOINT_VELOCITY_LIMITS,
     ORIGO_TRAINABLE_CFG,
 )
 
@@ -56,65 +58,8 @@ ORIGO_BODY_NAMES = [
     "right_elbow_pitch_link",
 ]
 
-# Position-action scale is deliberately conservative for the first Origo
-# running-policy pass.  It is 0.25 * torque_limit / stiffness, matching the
-# existing HI policy convention while preserving the Origo actuator contract.
-ORIGO_ACTION_SCALE = {
-    **{
-        name: 0.125
-        for name in (
-            "left_thigh_pitch_joint",
-            "left_knee_joint",
-            "right_thigh_pitch_joint",
-            "right_knee_joint",
-        )
-    },
-    **{
-        name: 0.0625
-        for name in (
-            "left_thigh_roll_joint",
-            "left_thigh_yaw_joint",
-            "right_thigh_roll_joint",
-            "right_thigh_yaw_joint",
-            "torso_joint",
-        )
-    },
-    **{
-        name: 0.25
-        for name in (
-            "left_ankle_pitch_joint",
-            "left_ankle_roll_joint",
-            "right_ankle_pitch_joint",
-            "right_ankle_roll_joint",
-        )
-    },
-    **{
-        name: 1.0 / 12.0
-        for name in (
-            "left_arm_pitch_joint",
-            "left_arm_roll_joint",
-            "left_arm_yaw_joint",
-            "left_elbow_pitch_joint",
-            "right_arm_pitch_joint",
-            "right_arm_roll_joint",
-            "right_arm_yaw_joint",
-            "right_elbow_pitch_joint",
-        )
-    },
-}
-
-ORIGO_JOINT_VELOCITY_LIMITS = {
-    **{name: 24.0 for name in ORIGO_JOINT_NAMES},
-    **{
-        name: 12.0
-        for name in (
-            "left_ankle_pitch_joint",
-            "left_ankle_roll_joint",
-            "right_ankle_pitch_joint",
-            "right_ankle_roll_joint",
-        )
-    },
-}
+# ORIGO_ACTION_SCALE / ORIGO_JOINT_VELOCITY_LIMITS 由 asset manifest 派生，
+# 与 origo-description/config/actuators.yaml 保持一致，避免消费者侧硬编码。
 
 ORIGO_CFG = ORIGO_TRAINABLE_CFG
 
