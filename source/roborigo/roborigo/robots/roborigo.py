@@ -1,4 +1,4 @@
-"""RoboRigo nqj13 robot configuration used by training and motion conversion."""
+"""RoboRigo robot configuration used by training and motion conversion."""
 
 from __future__ import annotations
 

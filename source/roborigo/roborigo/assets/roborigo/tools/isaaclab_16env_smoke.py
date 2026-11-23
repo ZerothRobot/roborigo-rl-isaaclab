@@ -1,4 +1,4 @@
-"""Fail-closed Isaac Lab smoke test for the ROBORIGO nqj13 delivery package."""
+"""Fail-closed Isaac Lab smoke test for the RoboRigo delivery package."""
 
 from pathlib import Path
 import sys

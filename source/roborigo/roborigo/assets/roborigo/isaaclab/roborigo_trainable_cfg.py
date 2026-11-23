@@ -1,4 +1,4 @@
-"""Isaac Lab asset configuration for the ROBORIGO nqj13 full-body capability probe.
+"""Isaac Lab asset configuration for the RoboRigo full-body capability probe.
 
 Place this file in ``<asset package>/isaaclab``.  Effort, velocity and armature
 values are read from the generated manifest so the Isaac configuration cannot
@@ -90,10 +90,10 @@ ROBORIGO_TRAINABLE_CFG = ArticulationCfg(
         joint_vel={".*": 0.0},
     ),
     soft_joint_pos_limit_factor=0.90,
-    # effort_limit 与 effort_limit_sim 均取 manifest 的 25/10 Nm，与 USD maxForce 同源。
+    # effort_limit 与 effort_limit_sim 均取 manifest 的 6×25 / 15×10 Nm，与 USD maxForce 同源。
     actuators={
-        "hip_pitch_and_knee": MeasuredFrictionDelayedPDActuatorCfg(
-            joint_names_expr=[".*_thigh_pitch_joint", ".*_knee_joint"],
+        "leg_25nm": MeasuredFrictionDelayedPDActuatorCfg(
+            joint_names_expr=[".*_thigh_pitch_joint", ".*_thigh_roll_joint", ".*_knee_joint"],
             effort_limit=_joint_value("left_knee_joint", "effort_limit_sim"),
             effort_limit_sim=_joint_value("left_knee_joint", "effort_limit_sim"),
             velocity_limit_sim=_joint_value("left_knee_joint", "velocity"),
@@ -106,8 +106,8 @@ ROBORIGO_TRAINABLE_CFG = ArticulationCfg(
             min_delay=2,
             max_delay=8,
         ),
-        "lateral_hip_and_waist": MeasuredFrictionDelayedPDActuatorCfg(
-            joint_names_expr=[".*_thigh_yaw_joint", ".*_thigh_roll_joint", "torso_joint"],
+        "yaw_and_torso_10nm": MeasuredFrictionDelayedPDActuatorCfg(
+            joint_names_expr=[".*_thigh_yaw_joint", "torso_joint"],
             effort_limit=_joint_value("torso_joint", "effort_limit_sim"),
             effort_limit_sim=_joint_value("torso_joint", "effort_limit_sim"),
             velocity_limit_sim=_joint_value("torso_joint", "velocity"),
