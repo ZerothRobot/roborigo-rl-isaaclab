@@ -75,8 +75,8 @@ from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
 # Import extensions to set up environment tasks
-import origo.tasks  # noqa: F401
-from origo.utils.my_on_policy_runner import MotionOnPolicyRunner as OnPolicyRunner
+import roborigo.tasks  # noqa: F401
+from roborigo.utils.my_on_policy_runner import MotionOnPolicyRunner as OnPolicyRunner
 
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
@@ -85,25 +85,25 @@ torch.backends.cudnn.benchmark = False
 
 
 def default_motion_file(task_name: str) -> str:
-    """Origo 的默认参考动作；命令行 --motion_file 可覆盖。"""
-    return "source/motion/origo/npz/dance1_subject2.npz"
+    """RoboRigo 的默认参考动作；命令行 --motion_file 可覆盖。"""
+    return "source/motion/roborigo/npz/dance1_subject2.npz"
 
 
 @hydra_task_config(args_cli.task, "rsl_rl_cfg_entry_point")
 def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     """Train with PPO or AMP-PPO."""
     amp_task = args_cli.algorithm == "amp" or args_cli.task in {
-        "Origo-AMP-Tracking-v0",
-        "Origo-AMP-Omni-v0",
+        "RoboRigo-AMP-Tracking-v0",
+        "RoboRigo-AMP-Omni-v0",
     }
-    if args_cli.task == "Origo-AMP-Omni-v0":
-        from origo.tasks.amp_locomotion.config.origo.agents.amp_ppo_cfg import OrigoOmniAMPRunnerCfg
+    if args_cli.task == "RoboRigo-AMP-Omni-v0":
+        from roborigo.tasks.amp_locomotion.config.roborigo.agents.amp_ppo_cfg import RoboRigoOmniAMPRunnerCfg
 
-        agent_cfg = OrigoOmniAMPRunnerCfg()
+        agent_cfg = RoboRigoOmniAMPRunnerCfg()
     elif amp_task:
-        from origo.tasks.tracking.config.origo.agents.amp_ppo_cfg import OrigoFlatAMPRunnerCfg
+        from roborigo.tasks.tracking.config.roborigo.agents.amp_ppo_cfg import RoboRigoFlatAMPRunnerCfg
 
-        agent_cfg = OrigoFlatAMPRunnerCfg()
+        agent_cfg = RoboRigoFlatAMPRunnerCfg()
 
     # override configurations with non-hydra CLI arguments
     agent_cfg = cli_args.update_rsl_rl_cfg(agent_cfg, args_cli)
@@ -116,9 +116,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         if args_cli.motion_speed_scale is not None:
             env_cfg.commands.motion.motion_speed_scale = args_cli.motion_speed_scale
         if amp_task:
-            from origo.tasks.tracking.config.origo.amp_obs_cfg import OrigoAMPObsCfg
+            from roborigo.tasks.tracking.config.roborigo.amp_obs_cfg import RoboRigoAMPObsCfg
 
-            env_cfg.observations.amp = OrigoAMPObsCfg()
+            env_cfg.observations.amp = RoboRigoAMPObsCfg()
 
     # set the environment seed
     # note: certain randomizations occur in the environment initialization so we set the seed here
@@ -170,25 +170,25 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     if amp_task:
         try:
-            from origo.utils.amp.amp_wrapper import AMPEnvWrapper
-            from origo.utils.amp.rsl_rl_amp.runners.amp_on_policy_runner import AMPOnPolicyRunner
+            from roborigo.utils.amp.amp_wrapper import AMPEnvWrapper
+            from roborigo.utils.amp.rsl_rl_amp.runners.amp_on_policy_runner import AMPOnPolicyRunner
         except ImportError as exc:
-            raise RuntimeError("AMP components could not be imported from the Origo extension.") from exc
+            raise RuntimeError("AMP components could not be imported from the RoboRigo extension.") from exc
 
-        from origo.utils.amp.dataset import OrigoMotionDataset
+        from roborigo.utils.amp.dataset import RoboRigoMotionDataset
 
         robot = env.unwrapped.scene["robot"]
         if args_cli.amp_motion_files:
             amp_motion_files = args_cli.amp_motion_files
-        elif args_cli.task == "Origo-AMP-Omni-v0":
+        elif args_cli.task == "RoboRigo-AMP-Omni-v0":
             repository = pathlib.Path(__file__).resolve().parents[1]
-            motion_dir = repository / "source/motion/origo/amp_omni"
+            motion_dir = repository / "source/motion/roborigo/amp_omni"
             amp_motion_files = [str(path) for path in sorted(motion_dir.glob("*.npz"))]
             if not amp_motion_files:
                 raise FileNotFoundError(f"No AMP expert NPZ files found in {motion_dir}; pass --amp_motion_files.")
         else:
             amp_motion_files = [env_cfg.commands.motion.motion_file]
-        motion_dataset = OrigoMotionDataset(
+        motion_dataset = RoboRigoMotionDataset(
             amp_motion_files,
             robot,
             env.unwrapped.device,

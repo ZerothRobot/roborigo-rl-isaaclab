@@ -2,9 +2,9 @@
 
 .. code-block:: bash
 
-    python scripts/csv_to_npz.py --robot origo \
-        --input_file source/motion/origo/csv/dance1_subject2.csv --input_fps 30 \
-        --output_name source/motion/origo/npz/dance1_subject2 --output_fps 50
+    python scripts/csv_to_npz.py --robot roborigo \
+        --input_file source/motion/roborigo/csv/dance1_subject2.csv --input_fps 30 \
+        --output_name source/motion/roborigo/npz/dance1_subject2 --output_fps 50
 """
 
 """Launch Isaac Sim Simulator first."""
@@ -34,9 +34,9 @@ parser.add_argument("--output_fps", type=int, default=50, help="The fps of the o
 parser.add_argument(
     "--robot",
     type=str,
-    choices=["origo"],
+    choices=["roborigo"],
     required=True,
-    help="Robot type: origo",
+    help="Robot type: roborigo",
 )
 parser.add_argument("--no_wandb", action="store_true", help="Skip WandB upload and save NPZ locally only.")
 parser.add_argument("--save_to", type=str, default="/tmp/", help="Path to save the generated npz.")
@@ -65,16 +65,16 @@ from isaaclab.utils.math import axis_angle_from_quat, quat_conjugate, quat_mul, 
 ##
 # Pre-defined configs
 ##
-from origo.robots.origo import ORIGO_CFG, ORIGO_JOINT_NAMES
+from roborigo.robots.roborigo import ROBORIGO_CFG, ROBORIGO_JOINT_NAMES
 
 
 # Robot configurations
 ROBOT_CONFIGS = {
-    "origo": {
-        "cfg": ORIGO_CFG,
+    "roborigo": {
+        "cfg": ROBORIGO_CFG,
         "has_header": True,
         "dof_slice": (7, 28),
-        "joint_names": list(ORIGO_JOINT_NAMES),
+        "joint_names": list(ROBORIGO_JOINT_NAMES),
         # Acceptance gate: the replayed reference must keep its feet on the
         # ground.  The sole is the lowest of the four ankle_roll_link collision
         # spheres (centre z=-0.03287, radius 0.01 in the body frame; x/y from
@@ -338,7 +338,7 @@ def check_reference_foot_heights(log: dict, robot_config: dict):
     if problems:
         raise RuntimeError(
             "Reference motion foot-height check failed: " + "; ".join(problems)
-            + ". Regenerate the CSV with a corrected ground lift in origo-retarget."
+            + ". Regenerate the CSV with a corrected ground lift in roborigo-retarget."
         )
     print(
         f"[foot check] deepest sole {deepest:+.4f} m, "
@@ -367,7 +367,7 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene, rob
     # ------- data logger -------------------------------------------------------
     log = {
         "fps": [args_cli.output_fps],
-        # Keep the generated motion self-describing.  The Origo loaders use
+        # Keep the generated motion self-describing.  The RoboRigo loaders use
         # these names to prevent silent joint/body-order drift between Isaac
         # Lab and MuJoCo.
         "joint_names": np.asarray(robot.data.joint_names),

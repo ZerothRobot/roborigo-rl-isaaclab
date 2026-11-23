@@ -1,4 +1,4 @@
-# Origo Isaac Lab AMP 全向走跑设计
+# RoboRigo Isaac Lab AMP 全向走跑设计
 
 ## 目标
 
@@ -8,11 +8,11 @@
 
 | 任务类型 | 任务 ID | 算法 | 参考数据 |
 |---|---|---|---|
-| 动作追踪 | `Origo-Tracking-v0` | PPO | 原有追踪 NPZ |
-| AMP 动作追踪 | `Origo-AMP-Tracking-v0` | AMP-PPO | 单个 动作追踪 NPZ |
-| AMP 全向速度控制 | `Origo-AMP-Omni-v0` | AMP-PPO | 多个 AMP 全向走跑 NPZ |
+| 动作追踪 | `RoboRigo-Tracking-v0` | PPO | 原有追踪 NPZ |
+| AMP 动作追踪 | `RoboRigo-AMP-Tracking-v0` | AMP-PPO | 单个 动作追踪 NPZ |
+| AMP 全向速度控制 | `RoboRigo-AMP-Omni-v0` | AMP-PPO | 多个 AMP 全向走跑 NPZ |
 
-现有 `Origo-Tracking-Play-v0` 和 `Origo-Tracking-Run-v0` 保持注册。
+现有 `RoboRigo-Tracking-Play-v0` 和 `RoboRigo-Tracking-Run-v0` 保持注册。
 
 ## 模块边界
 
@@ -23,7 +23,7 @@
 
 ## 数据与运动定义
 
-全向专家动作来自 `source/motion/origo/amp_omni/`。逐文件检查其 NPZ 字段；适配时按 `joint_names`、`body_names` 进行重排，统一 Isaac Lab 的四元数顺序和速度坐标系。首版涵盖 stand、walk、run、side、turn 数据。任务采用 Origo 的 21 个关节与现有动作缩放，锚点使用 `base_link` 或经数据核对后确定的共同刚体。
+全向专家动作来自 `source/motion/roborigo/amp_omni/`。逐文件检查其 NPZ 字段；适配时按 `joint_names`、`body_names` 进行重排，统一 Isaac Lab 的四元数顺序和速度坐标系。首版涵盖 stand、walk、run、side、turn 数据。任务采用 RoboRigo 的 21 个关节与现有动作缩放，锚点使用 `base_link` 或经数据核对后确定的共同刚体。
 
 策略命令包含机身坐标系平面线速度 `(vx, vy)` 和偏航角速度 `wz`。命令按站立、原地转向、纯侧移及混合运动四类采样，并采用 mjlab AMP 全向配置中的分布比例、死区和范围。任务奖励约束平面线速度误差、偏航角速度误差及姿态/非足部接触等稳定性项。
 

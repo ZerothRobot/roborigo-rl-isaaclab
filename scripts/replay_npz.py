@@ -1,9 +1,9 @@
-"""Replay a converted motion NPZ on the Origo robot inside Isaac Lab.
+"""Replay a converted motion NPZ on the RoboRigo robot inside Isaac Lab.
 
 .. code-block:: bash
 
     # Replay a local motion file
-    python scripts/replay_npz.py --robot origo --motion_file source/motion/origo/npz/run1_subject2.npz
+    python scripts/replay_npz.py --robot roborigo --motion_file source/motion/roborigo/npz/run1_subject2.npz
 """
 
 """Launch Isaac Sim Simulator first."""
@@ -16,8 +16,8 @@ from isaaclab.app import AppLauncher
 
 # add argparse arguments
 parser = argparse.ArgumentParser(description="Replay converted motions.")
-parser.add_argument("--robot", type=str, choices=["origo"], required=True,
-                   help="Robot type: origo")
+parser.add_argument("--robot", type=str, choices=["roborigo"], required=True,
+                   help="Robot type: roborigo")
 parser.add_argument("--registry_name", type=str, help="The name of the wand registry.")
 parser.add_argument("--motion_file", type=str, help="Local motion NPZ file path")
 
@@ -42,14 +42,14 @@ from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 ##
 # Pre-defined configs
 ##
-from origo.robots.origo import ORIGO_CFG
-from origo.tasks.tracking.mdp import MotionLoader
+from roborigo.robots.roborigo import ROBORIGO_CFG
+from roborigo.tasks.tracking.mdp import MotionLoader
 
 # Robot configurations
 ROBOT_CONFIGS = {
-    "origo": {
-        "cfg": ORIGO_CFG,
-        "name": "Origo",
+    "roborigo": {
+        "cfg": ROBORIGO_CFG,
+        "name": "RoboRigo",
     }
 }
 

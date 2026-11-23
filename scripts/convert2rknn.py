@@ -2,7 +2,7 @@
 
 用法示例：
     python scripts/convert2rknn.py \
-        --log_root logs/rsl_rl --pose origo_flat --day 2025-10-07_16-28-57_kick1_80_COM \
+        --log_root logs/rsl_rl --pose roborigo_flat --day 2025-10-07_16-28-57_kick1_80_COM \
         --model_version model_30000_action --platform rk3588s
 """
 
@@ -17,7 +17,7 @@ from rknn.api import RKNN
 def main() -> None:
     parser = argparse.ArgumentParser(description="Convert an exported ONNX policy to RKNN.")
     parser.add_argument("--log_root", type=str, default="logs/rsl_rl", help="RSL-RL 日志根目录")
-    parser.add_argument("--pose", type=str, default="origo_flat", help="实验名（rsl_rl 的 experiment_name）")
+    parser.add_argument("--pose", type=str, default="roborigo_flat", help="实验名（rsl_rl 的 experiment_name）")
     parser.add_argument("--day", type=str, required=True, help="训练运行的日期目录名")
     parser.add_argument("--model_version", type=str, default="model_30000_action", help="导出的模型名（不含扩展名）")
     parser.add_argument("--platform", type=str, default="rk3588s", help="目标 NPU 平台")

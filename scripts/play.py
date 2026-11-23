@@ -67,13 +67,13 @@ from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
 # Import extensions to set up environment tasks
-import origo.tasks  # noqa: F401
-from origo.utils.exporter import attach_onnx_metadata, export_motion_policy_as_onnx
+import roborigo.tasks  # noqa: F401
+from roborigo.utils.exporter import attach_onnx_metadata, export_motion_policy_as_onnx
 
 
 def default_motion_file(task_name: str) -> str:
-    """Origo 的默认回放动作；命令行 --motion_file 可覆盖。"""
-    return "source/motion/origo/npz/dance1_subject2.npz"
+    """RoboRigo 的默认回放动作；命令行 --motion_file 可覆盖。"""
+    return "source/motion/roborigo/npz/dance1_subject2.npz"
 
 
 @hydra_task_config(args_cli.task, "rsl_rl_cfg_entry_point")
