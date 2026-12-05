@@ -1,4 +1,4 @@
-"""RoboRigo robot configuration used by training and motion conversion."""
+"""Roborigo robot configuration used by training and motion conversion."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from roborigo.assets.roborigo.isaaclab import (  # noqa: F401
 )
 
 
-# Keep this order identical to the RoboRigo MJCF/URDF and to the motion NPZ files
+# Keep this order identical to the Roborigo MJCF/URDF and to the motion NPZ files
 # emitted by ``scripts/csv_to_npz.py``.
 ROBORIGO_JOINT_NAMES = [
     "left_thigh_pitch_joint",
@@ -42,7 +42,7 @@ ROBORIGO_JOINT_NAMES = [
 ]
 
 # These are the bodies used for tracking.  Their names are also present in
-# the GMR RoboRigo IK configuration and the motion command's body subset.
+# the GMR Roborigo IK configuration and the motion command's body subset.
 ROBORIGO_BODY_NAMES = [
     "base_link",
     "left_thigh_roll_link",

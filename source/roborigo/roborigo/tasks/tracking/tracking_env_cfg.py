@@ -318,7 +318,7 @@ class EventCfg:
         params={"velocity_range": VELOCITY_RANGE}, # 推力速度范围
     )
 
-    # Optional robot-specific startup gate.  RoboRigo fills this with its
+    # Optional robot-specific startup gate.  Roborigo fills this with its
     # checked-zero legacy PhysX friction callback; other robots leave it None.
     legacy_friction_gate = None
 

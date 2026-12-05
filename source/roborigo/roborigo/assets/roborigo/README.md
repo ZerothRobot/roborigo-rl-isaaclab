@@ -1,4 +1,4 @@
-# RoboRigo 可训练全身资产
+# Roborigo 可训练全身资产
 
 本包由 `roborigo-description` 的权威资产生成，是 Isaac Lab 训练与 USD 转换的入口。
 

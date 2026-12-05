@@ -3,7 +3,7 @@ from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, R
 
 
 @configclass
-class RoboRigoFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+class RoborigoFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 100000
     save_interval = 500

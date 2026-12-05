@@ -72,7 +72,7 @@ from roborigo.utils.exporter import attach_onnx_metadata, export_motion_policy_a
 
 
 def default_motion_file(task_name: str) -> str:
-    """RoboRigo 的默认回放动作；命令行 --motion_file 可覆盖。"""
+    """Roborigo 的默认回放动作；命令行 --motion_file 可覆盖。"""
     return "source/motion/roborigo/npz/dance1_subject2.npz"
 
 

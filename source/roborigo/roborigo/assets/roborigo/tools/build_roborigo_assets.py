@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026-2027 RoboRigo Project
+# Copyright (c) 2026-2027 Roborigo Project
 """
 内容：
     从 roborigo-description 的权威 URDF、网格与配置生成 Isaac Lab 训练资产包。

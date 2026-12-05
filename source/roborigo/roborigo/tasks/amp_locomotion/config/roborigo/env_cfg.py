@@ -1,5 +1,5 @@
 # Copyright (c) 2026-2027 zh
-"""RoboRigo AMP 全向速度控制环境配置。"""
+"""Roborigo AMP 全向速度控制环境配置。"""
 
 from __future__ import annotations
 
@@ -121,8 +121,8 @@ class OmniTerminationsCfg:
 
 
 @configclass
-class RoboRigoOmniAMPEnvCfg(TrackingEnvCfg):
-    """使用 AMP 风格奖励和全向速度命令训练 RoboRigo。"""
+class RoborigoOmniAMPEnvCfg(TrackingEnvCfg):
+    """使用 AMP 风格奖励和全向速度命令训练 Roborigo。"""
 
     commands: OmniCommandsCfg = OmniCommandsCfg()
     observations: OmniObservationsCfg = OmniObservationsCfg()

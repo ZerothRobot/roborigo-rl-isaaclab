@@ -367,7 +367,7 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene, rob
     # ------- data logger -------------------------------------------------------
     log = {
         "fps": [args_cli.output_fps],
-        # Keep the generated motion self-describing.  The RoboRigo loaders use
+        # Keep the generated motion self-describing.  The Roborigo loaders use
         # these names to prevent silent joint/body-order drift between Isaac
         # Lab and MuJoCo.
         "joint_names": np.asarray(robot.data.joint_names),

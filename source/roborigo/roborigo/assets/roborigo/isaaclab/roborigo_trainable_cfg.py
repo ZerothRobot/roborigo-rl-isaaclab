@@ -1,4 +1,4 @@
-"""Isaac Lab asset configuration for the RoboRigo full-body capability probe.
+"""Isaac Lab asset configuration for the Roborigo full-body capability probe.
 
 Place this file in ``<asset package>/isaaclab``.  Effort, velocity and armature
 values are read from the generated manifest so the Isaac configuration cannot

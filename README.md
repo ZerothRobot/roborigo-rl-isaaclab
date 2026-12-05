@@ -1,8 +1,8 @@
 # roborigo-rl-isaaclab
 
-**RoboRigo 强化学习训练后端 B** —— 基于 [Isaac Lab](https://github.com/isaac-sim/IsaacLab)。
+**Roborigo 强化学习训练后端 B** —— 基于 [Isaac Lab](https://github.com/isaac-sim/IsaacLab)。
 
-本仓库定义 RoboRigo 在 Isaac Sim / Isaac Lab 上的训练任务与机器人接入，
+本仓库定义 Roborigo 在 Isaac Sim / Isaac Lab 上的训练任务与机器人接入，
 **依赖** Isaac Lab，框架代码通过依赖获取。
 
 ---
@@ -97,11 +97,11 @@ roborigo-rl-isaaclab/
 
 | 任务 ID | 用途 |
 |---|---|
-| `RoboRigo-Tracking-v0` | 训练（自适应采样） |
-| `RoboRigo-Tracking-Play-v0` | 回放 / 导出 |
-| `RoboRigo-Tracking-Run-v0` | 跑步追踪（放宽终止阈值） |
-| `RoboRigo-AMP-Tracking-v0` | AMP 动作追踪 |
-| `RoboRigo-AMP-Omni-v0` | AMP 全向速度控制（前后、侧向、偏航及站立） |
+| `Roborigo-Tracking-v0` | 训练（自适应采样） |
+| `Roborigo-Tracking-Play-v0` | 回放 / 导出 |
+| `Roborigo-Tracking-Run-v0` | 跑步追踪（放宽终止阈值） |
+| `Roborigo-AMP-Tracking-v0` | AMP 动作追踪 |
+| `Roborigo-AMP-Omni-v0` | AMP 全向速度控制（前后、侧向、偏航及站立） |
 
 > `source/roborigo/roborigo/assets/roborigo/` 内部的文件名与符号名已统一为 `roborigo.*` 与 `ROBORIGO_*`。
 > 保持资产包原样不动；扩展代码对外只用 `ROBORIGO_*` 命名。
@@ -118,10 +118,10 @@ conda activate edu3_isaaclab
 python -m pip install -e source/roborigo
 
 # 2) 训练
-python scripts/train.py --task RoboRigo-Tracking-v0 --headless
+python scripts/train.py --task Roborigo-Tracking-v0 --headless
 
 # 3) 回放 / 导出 ONNX
-python scripts/play.py --task RoboRigo-Tracking-Play-v0
+python scripts/play.py --task Roborigo-Tracking-Play-v0
 
 # 4) 参考动作：重定向好的 CSV → 训练用 NPZ
 python scripts/csv_to_npz.py --robot roborigo \
@@ -192,15 +192,15 @@ python scripts/sim2sim.py --robot roborigo \
 
 ## AMP-PPO 训练
 
-本仓库在自身扩展中包含 AMP-PPO 算法、判别器、runner、Isaac Lab 环境包装和 RoboRigo 专家动作适配，不依赖下载目录中的 beyondAMP 源码。训练应在现有 `edu3_isaaclab` Conda 环境中执行：
+本仓库在自身扩展中包含 AMP-PPO 算法、判别器、runner、Isaac Lab 环境包装和 Roborigo 专家动作适配，不依赖下载目录中的 beyondAMP 源码。训练应在现有 `edu3_isaaclab` Conda 环境中执行：
 
 ```bash
 conda activate edu3_isaaclab
 python -m pip install -e source/roborigo
-python scripts/train.py --task RoboRigo-AMP-Tracking-v0 --headless
+python scripts/train.py --task Roborigo-AMP-Tracking-v0 --headless
 ```
 
-AMP track 使用 RoboRigo 已有的 动作追踪 NPZ（需包含 `joint_names`、`joint_pos`、`joint_vel`、`body_names`、`body_pos_w`、`body_quat_w`、`body_lin_vel_w` 和 `body_ang_vel_w`）。可通过 `--motion_file` 指定专家动作，`--num_envs`、`--max_iterations` 等参数仍可照常覆盖。AMP 判别器使用相对关节位置、关节速度及根刚体局部线/角速度；数据适配器根据动作文件中的名称重排关节，并检查必要字段。AMP 接入设计见 [`docs/amp-training-design.md`](docs/amp-training-design.md)。
+AMP track 使用 Roborigo 已有的 动作追踪 NPZ（需包含 `joint_names`、`joint_pos`、`joint_vel`、`body_names`、`body_pos_w`、`body_quat_w`、`body_lin_vel_w` 和 `body_ang_vel_w`）。可通过 `--motion_file` 指定专家动作，`--num_envs`、`--max_iterations` 等参数仍可照常覆盖。AMP 判别器使用相对关节位置、关节速度及根刚体局部线/角速度；数据适配器根据动作文件中的名称重排关节，并检查必要字段。AMP 接入设计见 [`docs/amp-training-design.md`](docs/amp-training-design.md)。
 
 
 ## AMP 全向速度训练
@@ -208,15 +208,15 @@ AMP track 使用 RoboRigo 已有的 动作追踪 NPZ（需包含 `joint_names`�
 AMP 训练包含独立的动作追踪与速度命令任务。全向任务默认读取本仓库携带的 14 个专家动作文件 `source/motion/roborigo/amp_omni/*.npz`，运行时不依赖其它仓库；也可通过 `--amp_motion_files` 指定一组专家动作文件。训练脚本通过 Isaac Lab 的 `AppLauncher` 启动 pip 安装的 Isaac Sim 5.0。
 
 ```bash
-python scripts/train.py --task RoboRigo-AMP-Omni-v0 --headless
+python scripts/train.py --task Roborigo-AMP-Omni-v0 --headless
 ```
 
 最小训练检查可对三类任务各运行 1 次更新：
 
 ```bash
-python scripts/train.py --task RoboRigo-Tracking-v0 --headless --num_envs 2 --max_iterations 1
-python scripts/train.py --task RoboRigo-AMP-Tracking-v0 --headless --num_envs 2 --max_iterations 1
-python scripts/train.py --task RoboRigo-AMP-Omni-v0 --headless --num_envs 2 --max_iterations 1
+python scripts/train.py --task Roborigo-Tracking-v0 --headless --num_envs 2 --max_iterations 1
+python scripts/train.py --task Roborigo-AMP-Tracking-v0 --headless --num_envs 2 --max_iterations 1
+python scripts/train.py --task Roborigo-AMP-Omni-v0 --headless --num_envs 2 --max_iterations 1
 ```
 
 AMP-PPO 算法实现、数据适配和任务边界见 [`docs/amp-training-design.md`](docs/amp-training-design.md) 与 [`docs/amp-omni-locomotion-design.md`](docs/amp-omni-locomotion-design.md)。

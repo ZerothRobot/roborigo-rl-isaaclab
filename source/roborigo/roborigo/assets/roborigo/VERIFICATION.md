@@ -1,4 +1,4 @@
-# RoboRigo 可训练资产验收
+# Roborigo 可训练资产验收
 
 验收时间：2026-11-23（Asia/Shanghai）
 

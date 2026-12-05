@@ -1,5 +1,5 @@
 # Copyright (c) 2026-2027 zh
-"""为 AMP 判别器按 RoboRigo 关节顺序构造专家动作状态转移。"""
+"""为 AMP 判别器按 Roborigo 关节顺序构造专家动作状态转移。"""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import numpy as np
 import torch
 
 
-class RoboRigoMotionDataset:
-    """加载一个或多个 RoboRigo NPZ 动作并采样等时长状态转移。"""
+class RoborigoMotionDataset:
+    """加载一个或多个 Roborigo NPZ 动作并采样等时长状态转移。"""
 
     def __init__(
         self,

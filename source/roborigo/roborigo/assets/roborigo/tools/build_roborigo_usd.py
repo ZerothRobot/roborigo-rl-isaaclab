@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026-2027 RoboRigo Project
+# Copyright (c) 2026-2027 Roborigo Project
 """
 内容：
     读取 usd/config.yaml，用 Isaac Lab UrdfConverter 从权威 URDF 生成训练 USD。

@@ -21,7 +21,7 @@ ROBORIGO_MOTION_FILE = "source/motion/roborigo/npz/dance1_subject2.npz"
 
 
 @configclass
-class RoboRigoFlatEnvCfg(TrackingEnvCfg):
+class RoborigoFlatEnvCfg(TrackingEnvCfg):
     def __post_init__(self):
         super().__post_init__()
 
@@ -34,7 +34,7 @@ class RoboRigoFlatEnvCfg(TrackingEnvCfg):
         self.commands.motion.anchor_body_name = "torso_link"
         self.commands.motion.body_names = list(ROBORIGO_BODY_NAMES)
 
-        # RoboRigo's final asset contract requires both explicit SI friction and
+        # Roborigo's final asset contract requires both explicit SI friction and
         # a checked-zero legacy PhysX friction field at startup.
         self.events.legacy_friction_gate = EventTerm(
             func=set_legacy_joint_friction_checked,
@@ -79,8 +79,8 @@ class RoboRigoFlatEnvCfg(TrackingEnvCfg):
 
 
 @configclass
-class RoboRigoRunFlatEnvCfg(RoboRigoFlatEnvCfg):
-    """RoboRigo running configuration with a little more flight-phase tolerance."""
+class RoborigoRunFlatEnvCfg(RoborigoFlatEnvCfg):
+    """Roborigo running configuration with a little more flight-phase tolerance."""
 
     def __post_init__(self):
         super().__post_init__()

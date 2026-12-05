@@ -1,12 +1,12 @@
 # Copyright (c) 2026-2027 zh
-"""RoboRigo AMP-PPO 超参数配置。"""
+"""Roborigo AMP-PPO 超参数配置。"""
 
 from isaaclab.utils import configclass
 from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg
 
 
 @configclass
-class RoboRigoFlatAMPRunnerCfg(RslRlOnPolicyRunnerCfg):
+class RoborigoFlatAMPRunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 100000
     save_interval = 500

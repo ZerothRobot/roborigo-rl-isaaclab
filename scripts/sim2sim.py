@@ -1,4 +1,4 @@
-"""MuJoCo sim2sim 交叉验证：用导出的 ONNX 策略驱动 RoboRigo 跟踪参考动作。
+"""MuJoCo sim2sim 交叉验证：用导出的 ONNX 策略驱动 Roborigo 跟踪参考动作。
 
 Usage Examples:
     python sim2sim.py --robot roborigo --motion_file source/motion/roborigo/npz/run1_subject2.npz \
@@ -32,7 +32,7 @@ ROBOT_CONFIGS = {
         "num_obs": 120,
         "reference_body": "base_link",
         "anchor_body_name": "torso_link",
-        # New RoboRigo NPZ files carry body_names; this is only a legacy fallback.
+        # New Roborigo NPZ files carry body_names; this is only a legacy fallback.
         "motion_anchor_body_index": 13,
         "default_xml": "source/roborigo/roborigo/assets/roborigo/mjcf/roborigo.xml",
         "default_motion_speed_scale": 1.0,
@@ -107,15 +107,15 @@ def get_obs(data, ref_body_id: int | None = None):
     - ``omega``  = ``qvel[3:6]``（世界系角速度）旋转到 root 体系，等价 body-frame gyro。
 
     ``ref_body_id`` 为机器人参考体（base_link，即 free joint 的子体）的 body id；省略时取
-    body 0。二者在 RoboRigo 模型中是同一个体，保留该参数只为显式表达所假设的参考体。
+    body 0。二者在 Roborigo 模型中是同一个体，保留该参数只为显式表达所假设的参考体。
     """
     qpos = data.qpos.astype(np.double)
     dq = data.qvel.astype(np.double)
     if mj_model_free_joint(data.model) != 0:
-        raise RuntimeError("RoboRigo sim2sim expects the base free joint to be the model's first joint")
+        raise RuntimeError("Roborigo sim2sim expects the base free joint to be the model's first joint")
     quat = qpos[3:7].astype(np.double)  # [w,x,y,z]
     if ref_body_id is not None and ref_body_id != 0:
-        raise ValueError(f"RoboRigo sim2sim expects ref body 0 (base_link), got body id {ref_body_id}")
+        raise ValueError(f"Roborigo sim2sim expects ref body 0 (base_link), got body id {ref_body_id}")
 
     # 注意: MuJoCo framequat 是 wxyz, 不能直接用 scipy R.from_quat (期望 xyzw)
     v = quat_rotate_inverse_np(quat, dq[:3]).astype(np.double)
@@ -226,7 +226,7 @@ def pd_control(target_q, q, kp, target_dq, dq, kd):
     return (target_q - q) * kp + (target_dq - dq) * kd
 
 def create_observation_roborigo(obs, motioninput, anchor_pos_b, anchor_ori_b, base_lin_vel, omega, qpos_seq, qvel_seq, prev_action_processed, joint_pos_array_seq, num_actions):
-    """Create the RoboRigo observation (120-dim, matches the training PolicyCfg order).
+    """Create the Roborigo observation (120-dim, matches the training PolicyCfg order).
 
     Order: command(42) + motion_anchor_pos_b(3) + motion_anchor_ori_b(6)
            + base_lin_vel(3) + base_ang_vel(3) + joint_pos(21) + joint_vel(21) + actions(21)
@@ -356,7 +356,7 @@ def run_simulation(
         if np.any(max_reference_velocity > policy_limits * 1.001):
             bad = np.where(max_reference_velocity > policy_limits * 1.001)[0].tolist()
             raise RuntimeError(
-                "Reference motion exceeds RoboRigo joint velocity limits after time scaling: "
+                "Reference motion exceeds Roborigo joint velocity limits after time scaling: "
                 f"indices={bad}, max={max_reference_velocity.tolist()}, limits={policy_limits.tolist()}. "
                 "Increase --motion_speed_scale or regenerate the motion."
             )
@@ -456,7 +456,7 @@ def run_simulation(
                 # Create observations based on robot type
                 offset = 0
                 if robot_type == "roborigo":
-                    # RoboRigo: 120-dim obs, anchor = torso_link (与训练 PolicyCfg 一致)
+                    # Roborigo: 120-dim obs, anchor = torso_link (与训练 PolicyCfg 一致)
                     anchor_bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, config["anchor_body_name"])
                     robot_anchor_pos = d.xpos[anchor_bid].copy()
                     robot_anchor_quat = d.xquat[anchor_bid].copy()  # [w,x,y,z]

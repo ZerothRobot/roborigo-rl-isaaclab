@@ -23,22 +23,22 @@
    机器人模块、任务配置目录、资产目录与动作数据目录中的旧机器人前缀统一改为 `roborigo`；
    `scripts/rsl_rl/{train,play,cli_args}.py` 展平到 `scripts/`。
 2. **符号重命名**：旧资产前缀统一为 `ROBORIGO_*`；环境配置类统一为
-   `RoboRigoFlatEnvCfg` / `RoboRigoRunFlatEnvCfg` / `RoboRigoFlatPPORunnerCfg`；
+   `RoborigoFlatEnvCfg` / `RoborigoRunFlatEnvCfg` / `RoborigoFlatPPORunnerCfg`；
    PPO 的 `experiment_name` 改为 `roborigo_flat`。
-3. **任务 ID 改为 RoboRigo 命名**：`Tracking-Flat-旧前缀-v0` → `RoboRigo-Tracking-v0`；
-   `Tracking-Flat-旧前缀-Play-v0` → `RoboRigo-Tracking-Play-v0`；
-   `Tracking-Flat-旧前缀-Run-v0` → `RoboRigo-Tracking-Run-v0`。
+3. **任务 ID 改为 Roborigo 命名**：`Tracking-Flat-旧前缀-v0` → `Roborigo-Tracking-v0`；
+   `Tracking-Flat-旧前缀-Play-v0` → `Roborigo-Tracking-Play-v0`；
+   `Tracking-Flat-旧前缀-Run-v0` → `Roborigo-Tracking-Run-v0`。
 4. **裁剪到单一机器人**：只保留当前机器人的机器人模块、任务配置、资产与动作数据。
 5. **裁剪脚本**：只保留当前机器人所需的训练、回放、动作转换与 sim2sim 脚本。
 6. **机器人注册表裁剪**：`scripts/csv_to_npz.py` 的 `ROBOT_CONFIGS` 只保留 `roborigo`；
    `scripts/replay_npz.py`、`scripts/sim2sim.py` 同上。
 7. **默认动作简化**：`scripts/train.py` 与 `scripts/play.py` 的 `default_motion_file()` 只返回
-   RoboRigo 的动作。
+   Roborigo 的动作。
 8. **重写 `scripts/convert2rknn.py`**：上游版本硬编码了作者机器上的绝对路径
    （上游作者机器上的绝对路径）与姿态名，改为命令行参数（`--log_root/--pose/--day/...`）。
 9. **删除死注释**：`scripts/play.py` 中指向他人机器的绝对路径注释行。
 10. **元数据**：`config/extension.toml` 的 title / author / maintainer / description / repository /
-    keywords 改为 RoboRigo；`setup.py` 的包名改为 `roborigo`、`license` 改为 `Apache-2.0`、
+    keywords 改为 Roborigo；`setup.py` 的包名改为 `roborigo`、`license` 改为 `Apache-2.0`、
     去掉过时的 `Isaac Sim :: 2023.1.1` classifier；新增 `source/roborigo/README.md`。
 11. **删除备份文件**：`source/motion/roborigo/{csv,npz}/run1_subject2.*.bak_pregfix`。
 12. **统一资产包命名**：`assets/roborigo/` 内的文件名统一为 `roborigo.*` 或
@@ -60,7 +60,7 @@
 
 ## 3. 机器人描述资产
 
-### RoboRigo（本项目的机器人）
+### Roborigo（本项目的机器人）
 
 - **位置**：`source/roborigo/roborigo/assets/roborigo/`
 - **来源**：自有资产（Zeroth 内部的 `roborigo_body_trainable_fullbody_v1` 训练化资产包，
@@ -77,11 +77,11 @@
 
 - **文件**：`csv/{run1_subject2,dance1_subject2}.csv`（重定向输出）、
   `npz/{run1_subject2,dance1_subject2}.npz`（训练输入，由 `scripts/csv_to_npz.py` 生成）
-- **来源**：在 LAFAN1 动作基础上重定向到 RoboRigo 得到的关节轨迹
+- **来源**：在 LAFAN1 动作基础上重定向到 Roborigo 得到的关节轨迹
 - **上游数据许可**：LAFAN1（Ubisoft La Forge Animation Dataset）为
   **CC BY-NC-ND 4.0**（署名 — 非商业性使用 — **禁止演绎**）。
   上游文档也提示参考动作需「follow the original licenses」。
-- **⚠️ 注意**：NC 禁止商业使用；ND 禁止演绎，而「重定向到 RoboRigo」本身已构成演绎作品，
+- **⚠️ 注意**：NC 禁止商业使用；ND 禁止演绎，而「重定向到 Roborigo」本身已构成演绎作品，
   因此**这些动作文件不宜对外分发**，仅限内部研究使用。
 
 上游另有 KungfuBot、ASAP 等来源的动作数据，**未**迁入本仓库。
@@ -116,4 +116,4 @@
 
 ### rsl_rl_amp —— AMP-PPO 算法组件
 
-AMP 实现已随本仓库打包，不在运行时导入或安装 beyondAMP。`source/roborigo/roborigo/utils/amp/rsl_rl_amp/` 中的 PPO/AMP 算法、网络、存储和工具代码基于 beyondAMP 所带的 `rsl_rl_amp`，其源码标注 NVIDIA 与 ETH Zurich 版权及 BSD-3-Clause；保留了相关源码文件的版权与许可证头。许可证文本见 [`LICENSES/rsl_rl_amp-BSD-3-Clause.txt`](LICENSES/rsl_rl_amp-BSD-3-Clause.txt)。RoboRigo 环境包装器与专家动作适配在本仓库实现。
+AMP 实现已随本仓库打包，不在运行时导入或安装 beyondAMP。`source/roborigo/roborigo/utils/amp/rsl_rl_amp/` 中的 PPO/AMP 算法、网络、存储和工具代码基于 beyondAMP 所带的 `rsl_rl_amp`，其源码标注 NVIDIA 与 ETH Zurich 版权及 BSD-3-Clause；保留了相关源码文件的版权与许可证头。许可证文本见 [`LICENSES/rsl_rl_amp-BSD-3-Clause.txt`](LICENSES/rsl_rl_amp-BSD-3-Clause.txt)。Roborigo 环境包装器与专家动作适配在本仓库实现。

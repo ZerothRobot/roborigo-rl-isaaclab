@@ -76,7 +76,7 @@ class MotionLoader:
             if torch.any(max_reference_velocity > limits * 1.001):
                 bad = torch.where(max_reference_velocity > limits * 1.001)[0].tolist()
                 raise RuntimeError(
-                    "Reference motion exceeds RoboRigo joint velocity limits after time scaling: "
+                    "Reference motion exceeds Roborigo joint velocity limits after time scaling: "
                     f"indices={bad}, max={max_reference_velocity.tolist()}, limits={limits.tolist()}. "
                     "Increase motion_speed_scale or regenerate the motion."
                 )
@@ -150,7 +150,7 @@ class MotionCommand(CommandTerm):
 
         # MotionLoader exposes joint targets in the articulation/observation
         # order.  The per-joint limits in the task config are written in the
-        # task's canonical order (RoboRigo XML order), so remap them by name before
+        # task's canonical order (Roborigo XML order), so remap them by name before
         # checking the reference velocities.  Passing the config list through
         # unchanged would assign e.g. an ankle limit to whichever joint Isaac
         # happens to place at that tensor index.

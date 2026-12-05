@@ -85,7 +85,7 @@ torch.backends.cudnn.benchmark = False
 
 
 def default_motion_file(task_name: str) -> str:
-    """RoboRigo 的默认参考动作；命令行 --motion_file 可覆盖。"""
+    """Roborigo 的默认参考动作；命令行 --motion_file 可覆盖。"""
     return "source/motion/roborigo/npz/dance1_subject2.npz"
 
 
@@ -93,17 +93,17 @@ def default_motion_file(task_name: str) -> str:
 def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     """Train with PPO or AMP-PPO."""
     amp_task = args_cli.algorithm == "amp" or args_cli.task in {
-        "RoboRigo-AMP-Tracking-v0",
-        "RoboRigo-AMP-Omni-v0",
+        "Roborigo-AMP-Tracking-v0",
+        "Roborigo-AMP-Omni-v0",
     }
-    if args_cli.task == "RoboRigo-AMP-Omni-v0":
-        from roborigo.tasks.amp_locomotion.config.roborigo.agents.amp_ppo_cfg import RoboRigoOmniAMPRunnerCfg
+    if args_cli.task == "Roborigo-AMP-Omni-v0":
+        from roborigo.tasks.amp_locomotion.config.roborigo.agents.amp_ppo_cfg import RoborigoOmniAMPRunnerCfg
 
-        agent_cfg = RoboRigoOmniAMPRunnerCfg()
+        agent_cfg = RoborigoOmniAMPRunnerCfg()
     elif amp_task:
-        from roborigo.tasks.tracking.config.roborigo.agents.amp_ppo_cfg import RoboRigoFlatAMPRunnerCfg
+        from roborigo.tasks.tracking.config.roborigo.agents.amp_ppo_cfg import RoborigoFlatAMPRunnerCfg
 
-        agent_cfg = RoboRigoFlatAMPRunnerCfg()
+        agent_cfg = RoborigoFlatAMPRunnerCfg()
 
     # override configurations with non-hydra CLI arguments
     agent_cfg = cli_args.update_rsl_rl_cfg(agent_cfg, args_cli)
@@ -116,9 +116,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         if args_cli.motion_speed_scale is not None:
             env_cfg.commands.motion.motion_speed_scale = args_cli.motion_speed_scale
         if amp_task:
-            from roborigo.tasks.tracking.config.roborigo.amp_obs_cfg import RoboRigoAMPObsCfg
+            from roborigo.tasks.tracking.config.roborigo.amp_obs_cfg import RoborigoAMPObsCfg
 
-            env_cfg.observations.amp = RoboRigoAMPObsCfg()
+            env_cfg.observations.amp = RoborigoAMPObsCfg()
 
     # set the environment seed
     # note: certain randomizations occur in the environment initialization so we set the seed here
@@ -173,14 +173,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
             from roborigo.utils.amp.amp_wrapper import AMPEnvWrapper
             from roborigo.utils.amp.rsl_rl_amp.runners.amp_on_policy_runner import AMPOnPolicyRunner
         except ImportError as exc:
-            raise RuntimeError("AMP components could not be imported from the RoboRigo extension.") from exc
+            raise RuntimeError("AMP components could not be imported from the Roborigo extension.") from exc
 
-        from roborigo.utils.amp.dataset import RoboRigoMotionDataset
+        from roborigo.utils.amp.dataset import RoborigoMotionDataset
 
         robot = env.unwrapped.scene["robot"]
         if args_cli.amp_motion_files:
             amp_motion_files = args_cli.amp_motion_files
-        elif args_cli.task == "RoboRigo-AMP-Omni-v0":
+        elif args_cli.task == "Roborigo-AMP-Omni-v0":
             repository = pathlib.Path(__file__).resolve().parents[1]
             motion_dir = repository / "source/motion/roborigo/amp_omni"
             amp_motion_files = [str(path) for path in sorted(motion_dir.glob("*.npz"))]
@@ -188,7 +188,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                 raise FileNotFoundError(f"No AMP expert NPZ files found in {motion_dir}; pass --amp_motion_files.")
         else:
             amp_motion_files = [env_cfg.commands.motion.motion_file]
-        motion_dataset = RoboRigoMotionDataset(
+        motion_dataset = RoborigoMotionDataset(
             amp_motion_files,
             robot,
             env.unwrapped.device,

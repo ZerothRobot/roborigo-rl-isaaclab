@@ -1,4 +1,4 @@
-"""RoboRigo Isaac Lab asset package."""
+"""Roborigo Isaac Lab asset package."""
 
 from .measured_friction_actuator import (
     MeasuredFrictionDelayedPDActuator,

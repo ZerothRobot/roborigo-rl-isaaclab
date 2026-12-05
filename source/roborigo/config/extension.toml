@@ -7,10 +7,10 @@ version = "0.1.0"
 category = "isaaclab"
 readme  = "README.md"
 
-title = "RoboRigo Whole-Body Tracking"
-author = "The RoboRigo Project"
-maintainer = "The RoboRigo Project"
-description = "RoboRigo 人形机器人在 Isaac Lab 上的动作跟踪训练扩展"
+title = "Roborigo Whole-Body Tracking"
+author = "The Roborigo Project"
+maintainer = "The Roborigo Project"
+description = "Roborigo 人形机器人在 Isaac Lab 上的动作跟踪训练扩展"
 repository = "https://github.com/ZerothRobot/roborigo-rl-isaaclab"
 keywords = ["roborigo", "humanoid", "isaaclab", "motion-tracking", "reinforcement-learning"]
 

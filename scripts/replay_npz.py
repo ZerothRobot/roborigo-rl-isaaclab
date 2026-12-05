@@ -1,4 +1,4 @@
-"""Replay a converted motion NPZ on the RoboRigo robot inside Isaac Lab.
+"""Replay a converted motion NPZ on the Roborigo robot inside Isaac Lab.
 
 .. code-block:: bash
 
@@ -49,7 +49,7 @@ from roborigo.tasks.tracking.mdp import MotionLoader
 ROBOT_CONFIGS = {
     "roborigo": {
         "cfg": ROBORIGO_CFG,
-        "name": "RoboRigo",
+        "name": "Roborigo",
     }
 }
 
