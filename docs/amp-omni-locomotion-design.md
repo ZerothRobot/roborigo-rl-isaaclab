@@ -9,7 +9,7 @@
 | 任务类型 | 任务 ID | 算法 | 参考数据 |
 |---|---|---|---|
 | 动作追踪 | `Roborigo-Tracking-v0` | PPO | 原有追踪 NPZ |
-| AMP 动作追踪 | `Roborigo-AMP-Tracking-v0` | AMP-PPO | 单个 动作追踪 NPZ |
+| AMP 动作追踪 | `Roborigo-AMP-Tracking-v0` | AMP-PPO | 单个动作追踪 NPZ |
 | AMP 全向速度控制 | `Roborigo-AMP-Omni-v0` | AMP-PPO | 多个 AMP 全向走跑 NPZ |
 
 现有 `Roborigo-Tracking-Play-v0` 和 `Roborigo-Tracking-Run-v0` 保持注册。

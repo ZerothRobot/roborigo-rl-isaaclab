@@ -13,7 +13,7 @@
 ### Isaac Lab Extension Template
 
 - **来源**：<https://github.com/isaac-sim/IsaacLabExtensionTemplate>
-- **许可证**：MIT License（随 `LICENSES/MIT-LICENCE.txt` 一并保留）
+- **许可证**：MIT License（许可证原文见 `LICENSES/MIT-LICENCE.txt`）
 - **说明**：`source/roborigo/config/extension.toml`、`source/roborigo/setup.py`、`source/roborigo/pyproject.toml`
   由该模板派生。
 

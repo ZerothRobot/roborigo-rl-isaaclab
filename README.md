@@ -200,7 +200,7 @@ python -m pip install -e source/roborigo
 python scripts/train.py --task Roborigo-AMP-Tracking-v0 --headless
 ```
 
-AMP track 使用 Roborigo 已有的 动作追踪 NPZ（需包含 `joint_names`、`joint_pos`、`joint_vel`、`body_names`、`body_pos_w`、`body_quat_w`、`body_lin_vel_w` 和 `body_ang_vel_w`）。可通过 `--motion_file` 指定专家动作，`--num_envs`、`--max_iterations` 等参数仍可照常覆盖。AMP 判别器使用相对关节位置、关节速度及根刚体局部线/角速度；数据适配器根据动作文件中的名称重排关节，并检查必要字段。AMP 接入设计见 [`docs/amp-training-design.md`](docs/amp-training-design.md)。
+AMP track 使用 Roborigo 已有的动作追踪 NPZ（需包含 `joint_names`、`joint_pos`、`joint_vel`、`body_names`、`body_pos_w`、`body_quat_w`、`body_lin_vel_w` 和 `body_ang_vel_w`）。可通过 `--motion_file` 指定专家动作，`--num_envs`、`--max_iterations` 等参数仍可照常覆盖。AMP 判别器使用相对关节位置、关节速度及根刚体局部线/角速度；数据适配器根据动作文件中的名称重排关节，并检查必要字段。AMP 接入设计见 [`docs/amp-training-design.md`](docs/amp-training-design.md)。
 
 
 ## AMP 全向速度训练

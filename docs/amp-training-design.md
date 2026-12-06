@@ -13,7 +13,7 @@
 
 ## 专家数据
 
-AMP 观察由相对关节位置、关节速度及根刚体坐标系下线速度和角速度构成。数据加载器依据 NPZ 中的 `joint_names` 与 `body_names` 对齐 Roborigo 关节和根锚点，并将相邻采样重整到环境控制周期。全向走跑数据采用本仓库 `source/motion/roborigo/amp_omni/` 中携带的 NPZ 集；动作追踪仍可用 `--motion_file` 指定单个 动作追踪 NPZ。
+AMP 观察由相对关节位置、关节速度及根刚体坐标系下线速度和角速度构成。数据加载器依据 NPZ 中的 `joint_names` 与 `body_names` 对齐 Roborigo 关节和根锚点，并将相邻采样重整到环境控制周期。全向走跑数据采用本仓库 `source/motion/roborigo/amp_omni/` 中携带的 NPZ 集；动作追踪仍可用 `--motion_file` 指定单个动作追踪 NPZ。
 
 ## 任务 ID
 
